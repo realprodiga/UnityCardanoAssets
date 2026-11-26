@@ -2,14 +2,14 @@
 
 **Project:** Cardano Game Development SDK for Unity (Project Catalyst Fund 12)
 **Repository:** [UnityCardanoAssets](https://github.com/realprodiga/UnityCardanoAssets)
-**Last updated:** 2026-11-10
+**Last updated:** 2026-11-26
 
 | Milestone | Status |
 | :--- | :---: |
 | 1. Cardano Integration Scripts | ✅ **COMPLETE** (approved) |
 | 2. Unity WebGL Templates | ✅ **COMPLETE** (approved) |
 | 3. Unity Sample dApps | ✅ **COMPLETE** (approved, signed off 2026-11-05) |
-| 4. Asset Store Publication | 🟡 **IN PROGRESS**: GitHub contingency met; waiting for the Unity Asset Store listing to go live (pending Unity's review) |
+| 4. Asset Store Publication | 🟡 **IN PROGRESS**: Unity didn't approve the package (2026-11-24; Web3 content is limited to Verified Solutions). Unity's Verified Solutions team has been contacted. The GitHub contingency is in place |
 | Final: Closeout | 🟡 Submitted 2026-10-31, under review |
 
 ---
@@ -91,11 +91,11 @@
 ---
 
 ## 🟡 Milestone 4: Asset Store Publication
-**Status:** **IN PROGRESS.** The GitHub contingency is met: the asset bundle and documentation are hosted on GitHub ([Release v1.0.0](https://github.com/realprodiga/UnityCardanoAssets/releases/tag/v1.0.0)). The package is submitted to the Unity Asset Store and waiting in Unity's curation queue. M4 will be marked complete once the listing is live; the listing link will be added here at that point.
+**Status:** **IN PROGRESS.** Unity didn't approve the Asset Store submission on 2026-11-24 ("Contains decentralized solution", Restricted Content, Submission Guidelines §1.5.d). Unity says all decentralization solutions on the Asset Store are Verified Solutions, and asked Web3 publishers to contact its Verified Solutions team. I emailed them on 2026-11-26 and am waiting for their reply. The Asset Store's Decentralization category page currently reads "The Decentralization/Web3 category has been discontinued on the Asset Store"; I've asked Unity about this too. The SoM's contingency, hosting the asset bundle and documentation on GitHub, is in place with [Release v1.0.0](https://github.com/realprodiga/UnityCardanoAssets/releases/tag/v1.0.0).
 
 **Acceptance criteria (from the Statement of Milestones):** asset bundle and documentation pass the Unity Asset Store submission process under the current [Submission Guidelines](https://assetstore.unity.com/publishing/submission-guidelines); **contingency plan: host asset bundle and documentation on GitHub.**
 
-> **Note on review status:** Per the Catalyst Team (support ticket, 2026-11-10), the M4 PoA stays as submitted and should not be resubmitted. The GitHub contingency criterion is covered; sign-off waits for the Unity Asset Store listing to go live. Release v1.0.0 is kept unchanged, since the M4 submission points to it.
+> **Note on review status:** Per the Catalyst Team (support ticket, 2026-11-10), the M4 PoA stays as submitted and is not being resubmitted. Unity's decision has been reported on the same ticket. Release v1.0.0 is kept unchanged, since the M4 submission points to it.
 
 | Component / Criteria | Status | Evidence |
 | :--- | :---: | :--- |
@@ -104,18 +104,21 @@
 | **2. Assets bundled & documented** | ✅ | [📘 CardanoSDK_Documentation.md](CardanoSDK/Assets/CardanoSDK/Documentation/CardanoSDK_Documentation.md) · [📄 Third-Party Notices.txt](CardanoSDK/Assets/CardanoSDK/Third-Party%20Notices.txt) |
 | &nbsp;&nbsp; 🔹 Built to the Submission Guidelines (namespaces, single root folder, no keys/secrets, `Tools/` menus, third-party notices) | ✅ | This repository, v1.0.0; passed Unity's Asset Store validator |
 | &nbsp;&nbsp; 🔹 Submitted to the Unity Asset Store (free) | ✅ | Submitted 2026-10-27 as *Cardano Game Development SDK for Unity*: [🖼️ Submitted](Documentation/Images/M4_AssetStore_Submitted.png) · [🖼️ Pending, #1784 in curation queue](Documentation/Images/M4_AssetStore_Pending_Queue1784.png) · [🖼️ Unity confirmation email](Documentation/Images/M4_AssetStore_ConfirmationEmail.png) · [🖼️ Resubmitted under the final name](Documentation/Images/M4_AssetStore_Resubmitted_NewName.png) · [🖼️ Listing preview](Documentation/Images/M4_AssetStore_ListingPreview.png) |
+| &nbsp;&nbsp; 🔹 Unity's review result | ❌ | Not approved 2026-11-24, 13:44 UTC: "Contains decentralized solution", Restricted Content (§1.5.d; decentralization solutions are Verified Solutions): [🖼️ Rejection](Documentation/Images/M4_AssetStore_Rejected_Decentralization.png) |
+| &nbsp;&nbsp; 🔹 Verified Solutions team contacted | ⏳ | Emailed vs-support@unity3d.com on 2026-11-26, as the rejection advised; awaiting reply |
+| &nbsp;&nbsp; 🔹 Decentralization category page | ℹ️ | Currently reads "The Decentralization/Web3 category has been discontinued on the Asset Store": [🖼️ Category page](Documentation/Images/M4_AssetStore_DecentralizationCategory_Discontinued.png) · [🖼️ No results](Documentation/Images/M4_AssetStore_DecentralizationCategory_NoResults_Mobile.png) |
 | **3. Demonstration video** | ✅ | [🎬 M4 video](https://youtu.be/p1_6gx1SeKo) · [🎬 M3 sample dApps demo + tutorial](https://youtu.be/HfDrD3IEzA0) · [▶️ All project videos (playlist)](https://www.youtube.com/playlist?list=PLOo6w61IkGqs) |
 | &nbsp;&nbsp; 🔹 Published to YouTube | ✅ | [https://youtu.be/p1_6gx1SeKo](https://youtu.be/p1_6gx1SeKo) · [playlist](https://www.youtube.com/playlist?list=PLOo6w61IkGqs) |
 | &nbsp;&nbsp; 🔹 Shared on Cardano Forum | ✅ | [Cardano Forum post](https://forum.cardano.org/t/cardano-game-development-sdk-for-unity/157648) |
 | &nbsp;&nbsp; 🔹 Shared on social media | ✅ | [X post](https://x.com/realprodiga/status/2116671287443825015) |
 
-**Remaining for M4 sign-off:**
+**Remaining Asset Store items:**
 
 | Item | Status | Notes |
 | :--- | :---: | :--- |
-| Unity Asset Store listing live | ⏳ | Pending in Unity's curation queue: #1784 on 2026-10-27 (submission), #1374 on 2026-10-31, #1226 on 2026-11-07, #1032 on 2026-11-10. Store page (live once approved): [assetstore.unity.com/packages/slug/422888](https://assetstore.unity.com/packages/slug/422888) |
-| Demo video added to the Asset Store listing | ⏳ | Added to the listing's Media once Unity approves the package (editing earlier only creates a draft) |
-| Listing link added here and in the README; Milestone Reviewers notified | ⏳ | Via the PoA Discussion panel, plus a reply on the Catalyst support ticket |
+| Unity Asset Store listing live | ⏳ | Not approved 2026-11-24 after the curation queue (#1784 on 2026-10-27 → #1032 on 2026-11-10); waiting for Unity's Verified Solutions team |
+| Demo video added to the Asset Store listing | ⏳ | Depends on a listing; the video is on [YouTube](https://youtu.be/p1_6gx1SeKo), the Cardano Forum and X |
+| Catalyst Team and Milestone Reviewers notified | ⏳ | Reply on the Catalyst support ticket; PoA Discussion panel as the Catalyst Team advises |
 
 ---
 
