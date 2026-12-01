@@ -129,5 +129,5 @@
 | :--- | :---: | :--- |
 | **📦 PROJECT CLOSEOUT** | **SUBMITTED** | |
 | **1. Final Report & Video** | ✅ | |
-| &nbsp;&nbsp; 🔹 Final Closeout Report | ✅ | [📄 CLOSEOUT_REPORT.md](CLOSEOUT_REPORT.md) |
+| &nbsp;&nbsp; 🔹 Final Closeout Report | ✅ | [📄 Project Completion Report (PDF)](Project_Completion_Report_1200055.pdf) · [📄 CLOSEOUT_REPORT.md](CLOSEOUT_REPORT.md) |
 | &nbsp;&nbsp; 🔹 Final Closeout Video | ✅ | [🎬 Close-out video](https://youtu.be/hTamqiFrlSA) |
