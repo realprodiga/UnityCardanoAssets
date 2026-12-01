@@ -40,7 +40,7 @@ An open-source Unity SDK, v1.0.0, that lets Unity developers connect a player's 
   - Release v1.0.0: https://github.com/realprodiga/UnityCardanoAssets/releases/tag/v1.0.0
   - Documentation: https://github.com/realprodiga/UnityCardanoAssets/blob/main/CardanoSDK/Assets/CardanoSDK/Documentation/CardanoSDK_Documentation.md
   - Milestone evidence spreadsheet: https://github.com/realprodiga/UnityCardanoAssets/blob/main/MILESTONE_TRACKING.md
-- **Live demos (preprod testnet, playable in the browser):**
+- **Live demos (preprod testnet, playable in the browser):** set your CIP-30 wallet (e.g. Eternl) to Preprod and get free test ADA first; instructions and all demos: https://realprodiga.github.io/UnityCardanoAssets/
   - Gated Access: https://realprodiga.github.io/UnityCardanoAssets/GatedAccess/
   - Awarding Tokens: https://realprodiga.github.io/UnityCardanoAssets/AwardingTokens/
   - Minting Tokens: https://realprodiga.github.io/UnityCardanoAssets/MintingTokens/
