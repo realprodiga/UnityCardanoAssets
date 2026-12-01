@@ -91,11 +91,11 @@
 ---
 
 ## 🟡 Milestone 4: Asset Store Publication
-**Status:** **IN PROGRESS.** Unity didn't approve the Asset Store submission on 2026-11-24 ("Contains decentralized solution", Restricted Content, Submission Guidelines §1.5.d). Unity says all decentralization solutions on the Asset Store are Verified Solutions, and asked Web3 publishers to contact its Verified Solutions team. I emailed them on 2026-11-26 and am waiting for their reply. The Asset Store's Decentralization category page currently reads "The Decentralization/Web3 category has been discontinued on the Asset Store"; I've asked Unity about this too. The SoM's contingency, hosting the asset bundle and documentation on GitHub, is in place with [Release v1.0.0](https://github.com/realprodiga/UnityCardanoAssets/releases/tag/v1.0.0).
+**Status:** **IN PROGRESS (PoA resubmitted for review).** Unity didn't approve the Asset Store submission on 2026-11-24 ("Contains decentralized solution", Restricted Content, Submission Guidelines §1.5.d). Unity says all decentralization solutions on the Asset Store are Verified Solutions. On 2026-11-30 the Catalyst Team confirmed that, with the Asset Store route closed for now, M4 rests on the SoM's contingency: the asset bundle and documentation hosted on GitHub with [Release v1.0.0](https://github.com/realprodiga/UnityCardanoAssets/releases/tag/v1.0.0). I've also contacted Unity's Verified Solutions team; if a listing becomes possible later, its link will be added here. The Asset Store's Decentralization category page currently reads "The Decentralization/Web3 category has been discontinued on the Asset Store".
 
 **Acceptance criteria (from the Statement of Milestones):** asset bundle and documentation pass the Unity Asset Store submission process under the current [Submission Guidelines](https://assetstore.unity.com/publishing/submission-guidelines); **contingency plan: host asset bundle and documentation on GitHub.**
 
-> **Note on review status:** Per the Catalyst Team (support ticket, 2026-11-10), the M4 PoA stays as submitted and is not being resubmitted. Unity's decision has been reported on the same ticket. Release v1.0.0 is kept unchanged, since the M4 submission points to it.
+> **Note on review status:** Unity's decision was reported on the Catalyst support ticket on 2026-11-26. On 2026-11-30 the Catalyst Team asked for the M4 PoA to be resubmitted with Unity's result and the rejection screenshot, pointing M4's output to the GitHub contingency (Release v1.0.0). Release v1.0.0 is kept unchanged.
 
 | Component / Criteria | Status | Evidence |
 | :--- | :---: | :--- |
@@ -105,7 +105,7 @@
 | &nbsp;&nbsp; 🔹 Built to the Submission Guidelines (namespaces, single root folder, no keys/secrets, `Tools/` menus, third-party notices) | ✅ | This repository, v1.0.0; passed Unity's Asset Store validator |
 | &nbsp;&nbsp; 🔹 Submitted to the Unity Asset Store (free) | ✅ | Submitted 2026-10-27 as *Cardano Game Development SDK for Unity*: [🖼️ Submitted](Documentation/Images/M4_AssetStore_Submitted.png) · [🖼️ Pending, #1784 in curation queue](Documentation/Images/M4_AssetStore_Pending_Queue1784.png) · [🖼️ Unity confirmation email](Documentation/Images/M4_AssetStore_ConfirmationEmail.png) · [🖼️ Resubmitted under the final name](Documentation/Images/M4_AssetStore_Resubmitted_NewName.png) · [🖼️ Listing preview](Documentation/Images/M4_AssetStore_ListingPreview.png) |
 | &nbsp;&nbsp; 🔹 Unity's review result | ❌ | Not approved 2026-11-24, 13:44 UTC: "Contains decentralized solution", Restricted Content (§1.5.d; decentralization solutions are Verified Solutions): [🖼️ Rejection](Documentation/Images/M4_AssetStore_Rejected_Decentralization.png) |
-| &nbsp;&nbsp; 🔹 Verified Solutions team contacted | ⏳ | Emailed vs-support@unity3d.com on 2026-11-26, as the rejection advised; awaiting reply |
+| &nbsp;&nbsp; 🔹 Verified Solutions team contacted | ⏳ | Emailed vs-support@unity3d.com on 2026-11-26, as the rejection advised; awaiting reply (not required for M4, per the Catalyst Team) |
 | &nbsp;&nbsp; 🔹 Decentralization category page | ℹ️ | Currently reads "The Decentralization/Web3 category has been discontinued on the Asset Store": [🖼️ Category page](Documentation/Images/M4_AssetStore_DecentralizationCategory_Discontinued.png) · [🖼️ No results](Documentation/Images/M4_AssetStore_DecentralizationCategory_NoResults_Mobile.png) |
 | **3. Demonstration video** | ✅ | [🎬 M4 video](https://youtu.be/p1_6gx1SeKo) · [🎬 M3 sample dApps demo + tutorial](https://youtu.be/HfDrD3IEzA0) · [▶️ All project videos (playlist)](https://www.youtube.com/playlist?list=PLOo6w61IkGqs) |
 | &nbsp;&nbsp; 🔹 Published to YouTube | ✅ | [https://youtu.be/p1_6gx1SeKo](https://youtu.be/p1_6gx1SeKo) · [playlist](https://www.youtube.com/playlist?list=PLOo6w61IkGqs) |
@@ -116,9 +116,9 @@
 
 | Item | Status | Notes |
 | :--- | :---: | :--- |
-| Unity Asset Store listing live | ⏳ | Not approved 2026-11-24 after the curation queue (#1784 on 2026-10-27 → #1032 on 2026-11-10); waiting for Unity's Verified Solutions team |
-| Demo video added to the Asset Store listing | ⏳ | Depends on a listing; the video is on [YouTube](https://youtu.be/p1_6gx1SeKo), the Cardano Forum and X |
-| Catalyst Team and Milestone Reviewers notified | ⏳ | Reply on the Catalyst support ticket; PoA Discussion panel as the Catalyst Team advises |
+| Unity Asset Store listing live | ❌ | Not approved 2026-11-24 after the curation queue (#1784 on 2026-10-27 → #1032 on 2026-11-10). M4 rests on the GitHub contingency; a listing link will be added if one becomes possible later |
+| Demo video added to the Asset Store listing | ➖ | Depends on a listing; the video is on [YouTube](https://youtu.be/p1_6gx1SeKo), the Cardano Forum and X |
+| Catalyst Team and Milestone Reviewers notified | ✅ | Catalyst support ticket (2026-11-26, reply 2026-11-30); M4 PoA resubmitted with Unity's result and the rejection screenshot |
 
 ---
 
