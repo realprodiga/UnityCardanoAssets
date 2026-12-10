@@ -180,6 +180,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   BaseUrl: https://preprod.koios.rest/api/v1
+  ApiToken: 
   StakeAddressToFetch: 
   AddressToFetch: 
   AssetPolicyToFetch: 

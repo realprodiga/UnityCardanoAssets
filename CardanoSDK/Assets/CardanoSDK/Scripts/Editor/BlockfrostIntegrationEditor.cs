@@ -32,7 +32,7 @@ namespace Prodiga.CardanoSDK.EditorTools
                         using (new EditorGUI.DisabledScope(true)) EditorGUILayout.PropertyField(prop);
                         break;
                     case nameof(BlockfrostIntegration.ApiKey):
-                        DrawApiKey(prop);
+                        DrawSecretField(prop);
                         break;
                     case nameof(BlockfrostIntegration.CustomBaseUrl):
                     case nameof(BlockfrostIntegration.CustomAuthHeader):
@@ -47,7 +47,8 @@ namespace Prodiga.CardanoSDK.EditorTools
             serializedObject.ApplyModifiedProperties();
         }
 
-        private static void DrawApiKey(SerializedProperty prop)
+        // Masked text field with a Show toggle; also used for KoiosIntegration's Api Token.
+        internal static void DrawSecretField(SerializedProperty prop)
         {
             EditorGUILayout.BeginHorizontal();
             EditorGUI.showMixedValue = prop.hasMultipleDifferentValues;

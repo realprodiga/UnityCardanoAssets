@@ -102,14 +102,14 @@ public static class CardanoSDKPackageExporter
             problems.Add("Wallet secret inside the package: " + AssetDatabase.GUIDToAssetPath(guid));
 
         // [ \t]* rather than \s*: an empty field must not match the next line's value.
-        // ApiKey replaced ProjectId in v1.0.1; files not re-saved since then still use the old name.
-        var projectId = new Regex(@"^[ \t]*(ApiKey|ProjectId):[ \t]*\S+", RegexOptions.Multiline);
+        // ApiKey replaced ProjectId in v1.0.1 (files not re-saved since still use the old name); ApiToken is Koios's.
+        var projectId = new Regex(@"^[ \t]*(ApiKey|ProjectId|ApiToken):[ \t]*\S+", RegexOptions.Multiline);
         var mnemonic = new Regex(@"^[ \t]*Mnemonic:[ \t]*\S+", RegexOptions.Multiline);
         foreach (var path in Directory.GetFiles(Root, "*.*", SearchOption.AllDirectories))
         {
             if (!(path.EndsWith(".unity") || path.EndsWith(".prefab") || path.EndsWith(".asset"))) continue;
             string text = File.ReadAllText(path);
-            if (projectId.IsMatch(text)) problems.Add("API key (ApiKey/ProjectId) set in " + path.Replace('\\', '/'));
+            if (projectId.IsMatch(text)) problems.Add("API key or token (ApiKey/ProjectId/ApiToken) set in " + path.Replace('\\', '/'));
             if (mnemonic.IsMatch(text)) problems.Add("Mnemonic found in " + path.Replace('\\', '/'));
         }
 

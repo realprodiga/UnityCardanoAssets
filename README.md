@@ -63,6 +63,7 @@ Then run **Tools > Cardano SDK > Check Project Settings** to install the WebGL t
 3.  **Configuration:**
     *   The `Base Url` is pre-set to Mainnet (`https://api.koios.rest/api/v1`).
     *   Enter your target **Stake Address**, **Address**, or **Transaction Hash**.
+    *   For **WebGL builds**, also paste a free Koios token into **Api Token**. Register by connecting a wallet at [koios.rest](https://koios.rest). Koios's public tier only answers browser requests from koios.rest itself; the Editor works without a token.
 4.  **Press Play.**
     *   Expand the `--- LOADED DATA ---` foldout in the Inspector to view the results.
 

@@ -54,7 +54,7 @@ All code lives in the `Prodiga.CardanoSDK` namespace (demo code in `Prodiga.Card
 **External services (please read)**
 - **Demeter** (https://demeter.run, by TxPipe) is a third-party API service that serves the Blockfrost API. It requires an account and an API key. The free tier is limited to 5 requests per second; paid tiers are offered by Demeter, not by this asset. Demeter's own terms apply. `BlockfrostIntegration` uses it by default from v1.0.1.
 - **Blockfrost** (https://blockfrost.io) is shutting down its hosted API: Preview closes on 2026-12-15, Preprod on 2026-12-30 and Mainnet on 2027-01-31, and it no longer accepts new accounts. Existing project IDs keep working with **Provider: Blockfrost Legacy** until their network closes (see 5.3).
-- **Koios** (https://koios.rest) is a free, community-run public API. No key is needed for basic use. Koios's terms and rate limits apply.
+- **Koios** (https://koios.rest) is a free, community-run public API. No key is needed in the Editor. Browsers only get answers from Koios's public tier on koios.rest itself, so **WebGL builds need a free Koios token** (see 6.2). Koios's terms and rate limits apply.
 - **Mesh SDK bundle**: the Minting and Awarding features use `cardano-mint-sdk.bundle.js` (an unmodified build of the open-source MeshJS library). The Asset Store package does **not** include this file. At runtime the WebGL templates load a pinned, integrity-checked copy from the jsDelivr CDN (served from this project's GitHub release). For offline or self-hosted builds, download the file from the GitHub release and place it next to `index.html` in your WebGL template folder (see 9.4).
 - A **CIP-30 browser wallet** extension (or a mobile wallet's dApp browser) is needed to connect a player wallet.
 
@@ -129,6 +129,7 @@ The key travels in the `dmtr-api-key` request header. Demeter allows browser req
 - **Your settings carry over.** The old **Project Id** value moves into **Api Key** automatically. Scripts that read or write `BlockfrostIntegration.ProjectId` still compile; they get an obsolete warning pointing to `ApiKey`.
 - **Provider now defaults to Demeter.** A Blockfrost project ID won't work there (the Inspector warns about this). Either paste a Demeter key, or set **Provider** to `Blockfrost Legacy` until Blockfrost closes your network (Preprod 2026-12-30, Mainnet 2027-01-31). With Blockfrost Legacy the network still comes from the project ID's prefix.
 - **Network is now explicit.** Demeter keys don't say which network they belong to, so set **Network** to match your wallets (default `Preprod`).
+- **Koios can take a token.** `KoiosIntegration` has a new optional **Api Token** field. Without it, Koios still works in the Editor but not in WebGL builds (6.2).
 - **The prefab now defaults to preprod everywhere.** The `CardanoManager` prefab's Koios `BaseUrl` changed from mainnet to `https://preprod.koios.rest/api/v1`. If your game runs on mainnet, set both providers back to mainnet.
 - **The minting/treasury bridges take the endpoint from C#.** `InitMintingWallet` and `InitTreasuryWallet` in the `.jslib` files now take the provider's base URL, header name and key instead of a Blockfrost project ID. This only matters if you call them yourself or replaced the bridges.
 - The Mesh SDK bundle is unchanged.
@@ -168,7 +169,14 @@ Event: `OnDataUpdated` is raised whenever `CurrentAddress` refreshes or clears.
 Read-only properties for your own scripts: `BaseUrl` (endpoint root, no trailing slash), `AuthHeaderName`, `NetworkName` (`"preprod"` etc.) and `IsConfigured`. If the key is missing or rejected (HTTP 401/403), or a rate limit is hit (402/429), the component logs one clear console warning instead of failing silently.
 
 ### 6.2 KoiosIntegration
-Same purpose and layout as `BlockfrostIntegration`. Set **Base Url** for your network (see 5.1). No key needed. Note: when this was last checked (2026-12-09), Koios responses did not include the CORS header browsers require, so in WebGL builds Koios requests fail and the Blockfrost-compatible provider is the one that works. Koios works in the Editor.
+Same purpose and layout as `BlockfrostIntegration`. Set **Base Url** for your network (see 5.1).
+
+| Field | Description |
+| --- | --- |
+| Base Url | Koios endpoint for your network (5.1). |
+| Api Token | Optional in the Editor, **required in WebGL builds**. Koios's public tier only answers cross-origin browser requests from koios.rest itself; registered tiers are "not CORS restricted". Register the free tier by connecting a Cardano wallet at https://koios.rest (Profile page), generate a token, and paste it here. It is sent as `Authorization: Bearer <token>`, is masked in the Inspector, and is visible to players in a WebGL build, like any key. Never commit it. |
+
+If a WebGL build has no token, the component logs one console warning when the browser blocks Koios. An invalid token gets HTTP 403, so leave the field empty rather than putting a placeholder in it.
 
 ### 6.3 CardanoWalletManager
 Bridges the WebGL page and your wallet. Lives on the `CardanoManager` prefab. **The GameObject must be named `CardanoManager`**, because the template's Connect button calls `SendMessage("CardanoManager", "RequestConnection")`.
@@ -309,7 +317,8 @@ The templates first try `cardano-mint-sdk.bundle.js` next to `index.html`. If it
 | Mint/award: "Provider rejected the API key (HTTP 401)" | Same cause. The minting/treasury wallet uses the BlockfrostManager's provider settings. |
 | HTTP 402 / 429 | Request or daily limit reached on your plan (Demeter free tier: 5 requests per second). Wait, or upgrade the plan. |
 | Blockfrost stopped responding | Blockfrost's hosted API has closed for that network (Preview 2026-12-15, Preprod 2026-12-30, Mainnet 2027-01-31). Switch Provider to Demeter (5.2, 5.3). |
-| Koios works in the Editor but not in the WebGL build | Koios responses currently lack the CORS header browsers require. Use the Blockfrost-compatible provider in WebGL builds. |
+| Koios works in the Editor but not in the WebGL build | Koios's public tier is CORS-restricted to koios.rest. Set KoiosIntegration's **Api Token** (free Koios tier, 6.2). |
+| Koios HTTP 403 | The Api Token is invalid or expired. Generate a new one on the Koios Profile page, or clear the field. |
 | Mint/award: "insufficient funds" | Fund the minting/treasury wallet (faucet on testnet), or turn sponsorship off so the player pays. |
 | Mint/award: `CardanoMintSDK is undefined` | The Mesh bundle did not load. Check your network/CDN access, or put the bundle next to `index.html` (9.4). |
 | Copy button does nothing in the Editor | Expected. It uses the browser clipboard in WebGL and `GUIUtility.systemCopyBuffer` elsewhere. |

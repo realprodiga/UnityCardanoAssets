@@ -12,6 +12,8 @@ namespace Prodiga.CardanoSDK
         [Header("Koios Configuration")]
         [Tooltip("Mainnet: https://api.koios.rest/api/v1  |  Preprod: https://preprod.koios.rest/api/v1  |  Preview: https://preview.koios.rest/api/v1")]
         public string BaseUrl = "https://api.koios.rest/api/v1";
+        [Tooltip("Optional Koios API token (free tier: connect a wallet at koios.rest > Profile). Needed in WebGL builds: Koios's public tier only answers cross-origin browser requests from koios.rest itself. Sent as \"Authorization: Bearer <token>\". Never commit it; anything in a WebGL build is visible to players.")]
+        public string ApiToken;
         public string StakeAddressToFetch;
         public string AddressToFetch;
         public string AssetPolicyToFetch;
@@ -48,6 +50,12 @@ namespace Prodiga.CardanoSDK
         // waiting for their own next poll.
         public event System.Action OnDataUpdated;
         // --- HELPERS ---
+        private UnityWebRequest CreateGet(string url)
+        {
+            UnityWebRequest request = UnityWebRequest.Get(url);
+            AddAuth(request);
+            return request;
+        }
         private UnityWebRequest CreatePost(string url, string body)
         {
             UnityWebRequest request = new UnityWebRequest(url, "POST");
@@ -55,7 +63,40 @@ namespace Prodiga.CardanoSDK
             request.uploadHandler = new UploadHandlerRaw(bodyRaw);
             request.downloadHandler = new DownloadHandlerBuffer();
             request.SetRequestHeader("Content-Type", "application/json");
+            AddAuth(request);
             return request;
+        }
+        // Only sent when a token is set: Koios answers 403 to an empty or invalid bearer token.
+        private void AddAuth(UnityWebRequest request)
+        {
+            if (!string.IsNullOrWhiteSpace(ApiToken)) request.SetRequestHeader("Authorization", "Bearer " + ApiToken.Trim());
+        }
+
+        // One console warning per problem per component, so a failing Koios setup is visible without
+        // flooding the console (every fetch below just leaves its data empty on failure).
+        private readonly HashSet<string> _warned = new HashSet<string>();
+        private void WarnOnRequestError(UnityWebRequest request)
+        {
+            string id = null, message = null;
+            if (request.responseCode == 403 || request.responseCode == 401)
+            {
+                id = "auth";
+                message = $"{BaseUrl} rejected the request (HTTP {request.responseCode}). If Api Token is set, check it; Koios rejects invalid tokens.";
+            }
+            else if (request.responseCode == 429)
+            {
+                id = "limit";
+                message = $"{BaseUrl} answered HTTP 429: request limit reached for this tier.";
+            }
+    #if UNITY_WEBGL && !UNITY_EDITOR
+            // A browser hides a CORS-blocked response entirely, so it surfaces as status 0.
+            else if (request.responseCode == 0 && string.IsNullOrWhiteSpace(ApiToken))
+            {
+                id = "cors";
+                message = "Koios request blocked by the browser. Koios's public tier only allows cross-origin requests from koios.rest; set Api Token (free Koios tier) to use Koios from a WebGL build. See Documentation section 6.2.";
+            }
+    #endif
+            if (id != null && _warned.Add(id)) Debug.LogWarning($"[Cardano SDK] {name}: {message}");
         }
         private string HexToAscii(string hexString)
         {
@@ -75,7 +116,7 @@ namespace Prodiga.CardanoSDK
         {
             string url = $"{BaseUrl}/____";
             // Note: Koios returns arrays, so we wrap the JSON
-            UnityWebRequest request = UnityWebRequest.Get(url);
+            UnityWebRequest request = CreateGet(url);
             yield return request.SendWebRequest();
             if (request.result == UnityWebRequest.Result.Success)
             {
@@ -107,6 +148,7 @@ namespace Prodiga.CardanoSDK
                     CurrentAccount.TotalBalance = raw.total_balance;
                 }
             }
+            else WarnOnRequestError(request);
         }
         private IEnumerator FetchAddress()
         {
@@ -137,11 +179,12 @@ namespace Prodiga.CardanoSDK
                     OnDataUpdated?.Invoke();
                 }
             }
+            else WarnOnRequestError(request);
         }
         private IEnumerator FetchAssetInfo()
         {
             string url = $"{BaseUrl}/asset_info?_asset_policy={AssetPolicyToFetch}&_asset_name={AssetNameHexToFetch}";
-            UnityWebRequest request = UnityWebRequest.Get(url);
+            UnityWebRequest request = CreateGet(url);
             yield return request.SendWebRequest();
             if (request.result == UnityWebRequest.Result.Success)
             {
@@ -155,6 +198,7 @@ namespace Prodiga.CardanoSDK
                     CurrentAssetInfo.TotalSupply = raw.total_supply;
                 }
             }
+            else WarnOnRequestError(request);
         }
         private IEnumerator FetchTransaction()
         {
@@ -173,6 +217,7 @@ namespace Prodiga.CardanoSDK
                     CurrentTransaction.BlockHeight = raw.block_height;
                 }
             }
+            else WarnOnRequestError(request);
         }
         private void OnEnable()
         {
@@ -246,8 +291,8 @@ namespace Prodiga.CardanoSDK
         // NOTE: Koios's exact field name/shape for on-chain (CIP-25) metadata within asset_info hasn't
         // been verified against a live response -- check the actual JSON structure before relying on
         // this for MetadataMatch conditions. Blockfrost's onchain_metadata field is the more
-        // well-trodden path if you need metadata matching today; Koios requests may also require a
-        // CORS proxy when called directly from a WebGL build.
+        // well-trodden path if you need metadata matching today. From a WebGL build, Koios requests
+        // need ApiToken set (the public tier is CORS-restricted to koios.rest).
         public IEnumerator FetchAssetMetadataRaw(string policyId, string assetNameHex, System.Action<string> onComplete)
         {
             if (string.IsNullOrEmpty(policyId))
@@ -257,7 +302,7 @@ namespace Prodiga.CardanoSDK
             }
 
             string url = $"{BaseUrl}/asset_info?_asset_policy={policyId}&_asset_name={assetNameHex}";
-            UnityWebRequest request = UnityWebRequest.Get(url);
+            UnityWebRequest request = CreateGet(url);
             yield return request.SendWebRequest();
 
             if (request.result == UnityWebRequest.Result.Success)
@@ -267,6 +312,7 @@ namespace Prodiga.CardanoSDK
             else
             {
                 Debug.LogWarning($"[Cardano SDK] Failed to fetch metadata for policy '{policyId}' asset '{assetNameHex}': {request.error}");
+                WarnOnRequestError(request);
                 onComplete?.Invoke(null);
             }
         }
