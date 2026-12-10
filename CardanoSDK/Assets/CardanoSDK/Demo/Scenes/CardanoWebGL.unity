@@ -349,7 +349,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9edfaee7c3bce7044b09c04362a19861, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ProjectId: 
+  Provider: 0
+  Network: 1
+  ApiKey: 
+  CustomBaseUrl: 
+  CustomAuthHeader: project_id
   StakeAddressToFetch: 
   AddressToFetch: 
   AssetIdToFetch: 
@@ -812,7 +816,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29f0550272d622a46a3ba3975305509d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  BaseUrl: https://api.koios.rest/api/v1
+  BaseUrl: https://preprod.koios.rest/api/v1
   StakeAddressToFetch: 
   AddressToFetch: 
   AssetPolicyToFetch: 

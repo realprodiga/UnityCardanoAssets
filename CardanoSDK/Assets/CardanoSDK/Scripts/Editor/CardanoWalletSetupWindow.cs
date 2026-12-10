@@ -28,9 +28,8 @@ namespace Prodiga.CardanoSDK.EditorTools
     /// duplicating the Inspector.
     ///
     /// Also handles two easy-to-forget things: adding whichever secret asset(s) exist to .gitignore,
-    /// and checking that each wallet's configured network actually matches the Blockfrost Project ID
-    /// it'll be paired with (Blockfrost project IDs conventionally start with their network name,
-    /// e.g. "mainnetAbc...", "preprodAbc...").
+    /// and checking that each wallet's configured network actually matches the network of the
+    /// BlockfrostManager it'll be paired with (BlockfrostIntegration.NetworkName).
     /// </summary>
     public class CardanoWalletSetupWindow : EditorWindow
     {
@@ -115,7 +114,7 @@ namespace Prodiga.CardanoSDK.EditorTools
             EditorGUILayout.Space();
 
             _networkInput = EditorGUILayout.TextField(
-                new GUIContent("Network", "\"mainnet\", \"preprod\", or \"preview\" -- must match your Blockfrost project ID and whatever wallets you test with."),
+                new GUIContent("Network", "\"mainnet\", \"preprod\", or \"preview\" -- must match BlockfrostManager's Network and whatever wallets you test with."),
                 _networkInput);
 
             EditorGUILayout.Space();
@@ -259,20 +258,25 @@ namespace Prodiga.CardanoSDK.EditorTools
 
         private void CheckOne(string controllerName, BlockfrostIntegration blockfrost)
         {
-            if (blockfrost == null || string.IsNullOrEmpty(blockfrost.ProjectId))
+            if (blockfrost == null)
             {
-                EditorGUILayout.HelpBox($"\"{controllerName}\": no Blockfrost Project ID set yet to check against.", MessageType.None);
+                EditorGUILayout.HelpBox($"\"{controllerName}\": no BlockfrostManager assigned to check against.", MessageType.None);
                 return;
             }
 
-            string projectId = blockfrost.ProjectId;
-            bool matches = projectId.StartsWith(_networkInput, StringComparison.OrdinalIgnoreCase);
+            string providerNetwork = blockfrost.NetworkName;
+            bool matches = string.Equals(providerNetwork, (_networkInput ?? "").Trim(), StringComparison.OrdinalIgnoreCase);
 
             EditorGUILayout.HelpBox(
                 matches
                     ? $"\"{controllerName}\": network looks consistent (\"{_networkInput}\")."
-                    : $"\"{controllerName}\": MISMATCH -- wallet is set to \"{_networkInput}\" but its Blockfrost Project ID (\"{projectId}\") doesn't start with that network name.",
+                    : $"\"{controllerName}\": MISMATCH -- wallet is set to \"{_networkInput}\" but its BlockfrostManager queries \"{providerNetwork}\".",
                 matches ? MessageType.Info : MessageType.Error);
+
+            if (!blockfrost.IsConfigured)
+            {
+                EditorGUILayout.HelpBox($"\"{controllerName}\": its BlockfrostManager has no Api Key yet. Paste your Demeter API key there before testing.", MessageType.Warning);
+            }
         }
     }
 }

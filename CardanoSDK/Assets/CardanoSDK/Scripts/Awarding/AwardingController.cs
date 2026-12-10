@@ -48,7 +48,7 @@ namespace Prodiga.CardanoSDK
         [System.Serializable] public class AwardResultEvent : UnityEvent<string> { }
 
         [Header("SDK Reference (reads the PLAYER's wallet)")]
-        [Tooltip("Reused for its ProjectId when talking to Blockfrost for the treasury wallet too, so you don't have to configure it twice.")]
+        [Tooltip("Its provider settings (Provider, Network, Api Key) are reused for the treasury wallet too, so you don't have to configure them twice.")]
         public BlockfrostIntegration BlockfrostManager;
         public KoiosIntegration KoiosManager;
 
@@ -76,7 +76,7 @@ namespace Prodiga.CardanoSDK
         [Tooltip("Invoked with an error message if the award fails for any reason.")]
         public AwardResultEvent OnAwardFailed;
 
-        [DllImport("__Internal")] private static extern void InitTreasuryWallet(string mnemonic, string network, string blockfrostProjectId, string objectName, string methodName);
+        [DllImport("__Internal")] private static extern void InitTreasuryWallet(string mnemonic, string network, string providerBaseUrl, string providerAuthHeader, string providerApiKey, string objectName, string methodName);
         [DllImport("__Internal")] private static extern void GetTreasuryWalletBalance(string objectName, string methodName);
         [DllImport("__Internal")] private static extern void AwardToken(string playerAddress, string unit, string quantity, string sponsored, string objectName, string methodName);
 
@@ -102,13 +102,17 @@ namespace Prodiga.CardanoSDK
                 SetStatus("Treasury wallet not configured -- run Tools > Cardano SDK > Wallet Setup (Treasury Wallet tab).");
                 return;
             }
-            if (BlockfrostManager == null || string.IsNullOrEmpty(BlockfrostManager.ProjectId))
+            if (BlockfrostManager == null || !BlockfrostManager.IsConfigured)
             {
-                SetStatus("No Blockfrost Project ID available (set it on the BlockfrostManager this component references).");
+                SetStatus("No API key on the BlockfrostManager this component references (paste your Demeter API key into its Api Key field).");
                 return;
             }
+            if (!string.Equals(TreasuryWalletSecret.Network, BlockfrostManager.NetworkName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                Debug.LogWarning($"[Cardano SDK] Treasury wallet is set to \"{TreasuryWalletSecret.Network}\" but BlockfrostManager queries \"{BlockfrostManager.NetworkName}\". Use the same network for both.");
+            }
 
-            InitTreasuryWallet(TreasuryWalletSecret.Mnemonic, TreasuryWalletSecret.Network, BlockfrostManager.ProjectId, gameObject.name, nameof(OnTreasuryWalletInitialized));
+            InitTreasuryWallet(TreasuryWalletSecret.Mnemonic, TreasuryWalletSecret.Network, BlockfrostManager.BaseUrl, BlockfrostManager.AuthHeaderName, (BlockfrostManager.ApiKey ?? "").Trim(), gameObject.name, nameof(OnTreasuryWalletInitialized));
     #else
             SetStatus("Awarding requires a WebGL build.");
     #endif

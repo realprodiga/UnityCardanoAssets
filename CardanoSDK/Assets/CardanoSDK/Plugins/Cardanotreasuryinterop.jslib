@@ -11,10 +11,15 @@ mergeInto(LibraryManager.library, {
   // key), just a second in-memory MeshWallet object and a second init round-trip. Simplification,
   // not a bug: sharing one cached instance across both bridges would need a lookup keyed by
   // mnemonic hash, which wasn't worth the complexity for tonight.
-  InitTreasuryWallet: function (mnemonicPtr, networkPtr, blockfrostProjectIdPtr, objectNamePtr, methodNamePtr) {
+  //
+  // The provider settings come from BlockfrostIntegration (BaseUrl / AuthHeaderName / ApiKey), the
+  // same way InitMintingWallet gets them.
+  InitTreasuryWallet: function (mnemonicPtr, networkPtr, providerBaseUrlPtr, providerAuthHeaderPtr, providerApiKeyPtr, objectNamePtr, methodNamePtr) {
     var mnemonic = UTF8ToString(mnemonicPtr);
     var network = UTF8ToString(networkPtr); // "mainnet" | "preprod" | "preview"
-    var blockfrostProjectId = UTF8ToString(blockfrostProjectIdPtr);
+    var providerBaseUrl = UTF8ToString(providerBaseUrlPtr);
+    var providerAuthHeader = UTF8ToString(providerAuthHeaderPtr);
+    var providerApiKey = UTF8ToString(providerApiKeyPtr);
     var objectName = UTF8ToString(objectNamePtr);
     var methodName = UTF8ToString(methodNamePtr);
 
@@ -23,9 +28,34 @@ mergeInto(LibraryManager.library, {
         if (!window.CardanoMintSDK) {
           throw new Error("CardanoMintSDK bundle not loaded -- check the WebGL template includes cardano-mint-sdk.bundle.js before this runs.");
         }
+        if (!/^https?:\/\//.test(providerBaseUrl)) {
+          throw new Error("Provider base URL must start with https:// -- check Provider / Custom Base Url on the BlockfrostManager.");
+        }
 
         var networkId = (network === "mainnet") ? 1 : 0;
-        var provider = new window.CardanoMintSDK.BlockfrostProvider(blockfrostProjectId);
+        // Same provider setup as InitMintingWallet: Mesh's BlockfrostProvider(baseUrl) sends no key,
+        // so the key header goes onto its axios instance (empty header name = key is in the URL).
+        var provider = new window.CardanoMintSDK.BlockfrostProvider(providerBaseUrl);
+        if (providerAuthHeader && providerApiKey) {
+          var http = provider._axiosInstance;
+          if (!http || !http.defaults || !http.defaults.headers) {
+            throw new Error("Unexpected BlockfrostProvider internals in this Mesh bundle -- cannot attach the API key header.");
+          }
+          (http.defaults.headers.common || http.defaults.headers)[providerAuthHeader] = providerApiKey;
+        }
+        // Fail fast on a rejected key (see InitMintingWallet): Mesh would otherwise report a zero
+        // balance. Other errors only warn.
+        if (provider._axiosInstance) {
+          try {
+            await provider._axiosInstance.get("blocks/latest");
+          } catch (probeErr) {
+            var probeStatus = probeErr && probeErr.response ? probeErr.response.status : 0;
+            if (probeStatus === 401 || probeStatus === 403) {
+              throw new Error("Provider rejected the API key (HTTP " + probeStatus + ") at " + providerBaseUrl + " -- check Api Key, Provider and Network on the BlockfrostManager.");
+            }
+            console.warn("[Cardano SDK] Provider check failed at " + providerBaseUrl + (probeStatus ? " (HTTP " + probeStatus + ")" : "") + ":", probeErr.message || probeErr);
+          }
+        }
         var words = mnemonic.trim().split(/\s+/);
 
         var wallet = new window.CardanoMintSDK.MeshWallet({

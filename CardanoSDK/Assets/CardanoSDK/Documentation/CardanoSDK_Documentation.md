@@ -1,6 +1,6 @@
 # Cardano Game Development SDK for Unity — Documentation
 
-Version 1.0.0 · Unity 2022.3 LTS or newer · WebGL
+Version 1.0.1 · Unity 2022.3 LTS or newer · WebGL
 Source, issues and releases: https://github.com/realprodiga/UnityCardanoAssets
 Funded by Cardano Project Catalyst, Fund 12.
 
@@ -30,7 +30,7 @@ A lightweight, dependency-light toolkit for adding Cardano to Unity WebGL games:
 
 | Feature | What it does |
 | --- | --- |
-| **Blockfrost and Koios integration** | Read account, address, asset and transaction data from either provider with plain `UnityWebRequest`. Results show in the Inspector under `--- LOADED DATA ---`. |
+| **Blockfrost-compatible API and Koios integration** | Read account, address, asset and transaction data with plain `UnityWebRequest`, from Demeter's Blockfrost-compatible API (default) or any other Blockfrost-compatible host, or from Koios. Results show in the Inspector under `--- LOADED DATA ---`. |
 | **Wallet connection (CIP-30)** | Connect a browser wallet (Eternl, Lace, Typhon, Yoroi, Vespr, ...) from a WebGL build and read its balance and assets. |
 | **WebGL templates** | `CardanoBasic` (fixed-size page with a Connect Wallet panel) and `CardanoResponsive` (mobile-first, full-window). |
 | **Gated Access** | Open or close in-game barriers depending on NFTs/tokens the player holds, with AND/OR/NOT rules, quantity ranges and metadata matching. |
@@ -52,12 +52,13 @@ All code lives in the `Prodiga.CardanoSDK` namespace (demo code in `Prodiga.Card
   - `com.unity.nuget.newtonsoft-json` (used by Gated Access metadata rules, Minting and Awarding)
 
 **External services (please read)**
-- **Blockfrost** (https://blockfrost.io) is a third-party API service. It requires a free account and a project ID. The free tier has daily request limits; paid tiers are offered by Blockfrost, not by this asset. Blockfrost's own terms apply.
+- **Demeter** (https://demeter.run, by TxPipe) is a third-party API service that serves the Blockfrost API. It requires an account and an API key. The free tier is limited to 5 requests per second; paid tiers are offered by Demeter, not by this asset. Demeter's own terms apply. `BlockfrostIntegration` uses it by default from v1.0.1.
+- **Blockfrost** (https://blockfrost.io) is shutting down its hosted API: Preview closes on 2026-12-15, Preprod on 2026-12-30 and Mainnet on 2027-01-31, and it no longer accepts new accounts. Existing project IDs keep working with **Provider: Blockfrost Legacy** until their network closes (see 5.3).
 - **Koios** (https://koios.rest) is a free, community-run public API. No key is needed for basic use. Koios's terms and rate limits apply.
 - **Mesh SDK bundle**: the Minting and Awarding features use `cardano-mint-sdk.bundle.js` (an unmodified build of the open-source MeshJS library). The Asset Store package does **not** include this file. At runtime the WebGL templates load a pinned, integrity-checked copy from the jsDelivr CDN (served from this project's GitHub release). For offline or self-hosted builds, download the file from the GitHub release and place it next to `index.html` in your WebGL template folder (see 9.4).
 - A **CIP-30 browser wallet** extension (or a mobile wallet's dApp browser) is needed to connect a player wallet.
 
-Read-only features (Blockfrost/Koios integration, wallet display, Gated Access) do not use the Mesh bundle.
+Read-only features (Blockfrost-compatible/Koios integration, wallet display, Gated Access) do not use the Mesh bundle.
 
 ---
 
@@ -65,7 +66,7 @@ Read-only features (Blockfrost/Koios integration, wallet display, Gated Access) 
 
 **From the Unity Asset Store:** open *Window > Package Manager > My Assets*, find **Cardano Game Development SDK**, then click *Download* and *Import*.
 
-**From GitHub:** download `CardanoSDK_v1.0.0.unitypackage` from https://github.com/realprodiga/UnityCardanoAssets/releases, then use *Assets > Import Package > Custom Package...*. The GitHub package includes the Mesh SDK bundle and its license file.
+**From GitHub:** download the latest `CardanoSDK_v1.0.x.unitypackage` (v1.0.1 or newer) from https://github.com/realprodiga/UnityCardanoAssets/releases, then use *Assets > Import Package > Custom Package...*. The GitHub package includes the Mesh SDK bundle and its license file.
 
 Everything is imported under `Assets/CardanoSDK/`:
 
@@ -77,7 +78,7 @@ Assets/CardanoSDK/
   Icons/              copy / checkmark UI icons
   Plugins/            .jslib browser bridges (wallet, minting, treasury, clipboard)
   Prefabs/            CardanoManager, Minter, Treasury, GatedGate, CheckpointZone, status panels
-  Scripts/Core/       Blockfrost/Koios integration, wallet manager, shared types
+  Scripts/Core/       Blockfrost-compatible/Koios integration, wallet manager, shared types
   Scripts/GatedAccess/
   Scripts/Minting/
   Scripts/Awarding/
@@ -97,7 +98,7 @@ On first import, the SDK checks your project once per Editor session and offers 
 3. **WebGL templates**: copies `CardanoBasic` and `CardanoResponsive` from `Assets/CardanoSDK/WebGLTemplates` into `Assets/WebGLTemplates`. Unity only finds templates in that folder.
 4. **Active template**: selects `CardanoResponsive`. You can change it under *Player Settings > WebGL > Resolution and Presentation*.
 
-Also switch the build target to **WebGL** (*File > Build Settings > WebGL > Switch Platform*). Wallet connection, minting and awarding only run in WebGL builds. In the Editor, the Blockfrost/Koios fetches still work.
+Also switch the build target to **WebGL** (*File > Build Settings > WebGL > Switch Platform*). Wallet connection, minting and awarding only run in WebGL builds. In the Editor, the Blockfrost-compatible (Demeter) and Koios fetches still work.
 
 ---
 
@@ -106,20 +107,33 @@ Also switch the build target to **WebGL** (*File > Build Settings > WebGL > Swit
 ### 5.1 Pick a network
 Use the **preprod** testnet while developing. Test ADA is free and nothing on testnet has real value.
 
-| Network | Blockfrost project ID prefix | Koios `BaseUrl` | Explorer |
-| --- | --- | --- | --- |
-| Mainnet | `mainnet...` | `https://api.koios.rest/api/v1` | cardanoscan.io |
-| Preprod | `preprod...` | `https://preprod.koios.rest/api/v1` | preprod.cardanoscan.io |
-| Preview | `preview...` | `https://preview.koios.rest/api/v1` | preview.cardanoscan.io |
+| Network | `BlockfrostIntegration` > Network | Demeter endpoint (Provider: Demeter) | Koios `BaseUrl` | Explorer |
+| --- | --- | --- | --- | --- |
+| Mainnet | `Mainnet` | `https://cardano-mainnet.blockfrost-m1.dmtr.host/api/v0` | `https://api.koios.rest/api/v1` | cardanoscan.io |
+| Preprod | `Preprod` (default) | `https://cardano-preprod.blockfrost-m1.dmtr.host/api/v0` | `https://preprod.koios.rest/api/v1` | preprod.cardanoscan.io |
+| Preview | `Preview` | `https://cardano-preview.blockfrost-m1.dmtr.host/api/v0` | `https://preview.koios.rest/api/v1` | preview.cardanoscan.io |
 
-`BlockfrostIntegration` picks the API host automatically from the project ID's prefix. Your player wallet, Blockfrost project and wallet secrets must all use the **same** network.
+`BlockfrostIntegration` builds the endpoint from **Provider** and **Network**; its Inspector shows the endpoint it will call. Your player wallet, API key, `BlockfrostIntegration` > Network, Koios `BaseUrl` and wallet secrets must all use the **same** network. The `CardanoManager` prefab is set to **preprod** throughout.
 
-### 5.2 Blockfrost project ID
-1. Sign up at https://blockfrost.io and create a project for the network you chose.
-2. Paste the project ID into **BlockfrostIntegration > Project Id** on the `CardanoManager` prefab (`Assets/CardanoSDK/Prefabs/CardanoManager.prefab`). Every demo scene uses this prefab.
-3. Do **not** commit or publish a project that contains your real project ID.
+### 5.2 Demeter API key
+1. Create an account at https://demeter.run and add Blockfrost-compatible API access for the network you chose. Demeter's console calls this a "port". Copy its **API key**. If you had a Blockfrost account, the Blockfrost dashboard also links to Demeter's migration path.
+2. Open the `CardanoManager` prefab (`Assets/CardanoSDK/Prefabs/CardanoManager.prefab`), select its **BlockfrostManager** child, and paste the key into **Api Key**. The field is masked in the Inspector (tick *Show* to check it), and it starts out empty with a warning until you fill it in. Every demo scene uses this prefab.
+3. Check **Network** (default `Preprod`) and leave **Provider** on `Demeter`. The help box at the top of the Inspector shows the resulting endpoint.
+4. Do **not** commit or publish a project that contains your real key. Paste it locally, and clear it again before committing.
 
-### 5.3 Minting and treasury wallets (only for Minting / Awarding)
+The key travels in the `dmtr-api-key` request header. Demeter allows browser requests from any origin, so WebGL builds can call it directly.
+
+**Other Blockfrost-compatible hosts.** Set **Provider** to `Custom`, then enter **Custom Base Url** (including any `/api/v0` prefix) and **Custom Auth Header** (`project_id`, `dmtr-api-key`, ...). Leave the header empty if the key is already part of the URL.
+
+### 5.3 Upgrading from v1.0.0 (Blockfrost)
+- **Your settings carry over.** The old **Project Id** value moves into **Api Key** automatically. Scripts that read or write `BlockfrostIntegration.ProjectId` still compile; they get an obsolete warning pointing to `ApiKey`.
+- **Provider now defaults to Demeter.** A Blockfrost project ID won't work there (the Inspector warns about this). Either paste a Demeter key, or set **Provider** to `Blockfrost Legacy` until Blockfrost closes your network (Preprod 2026-12-30, Mainnet 2027-01-31). With Blockfrost Legacy the network still comes from the project ID's prefix.
+- **Network is now explicit.** Demeter keys don't say which network they belong to, so set **Network** to match your wallets (default `Preprod`).
+- **The prefab now defaults to preprod everywhere.** The `CardanoManager` prefab's Koios `BaseUrl` changed from mainnet to `https://preprod.koios.rest/api/v1`. If your game runs on mainnet, set both providers back to mainnet.
+- **The minting/treasury bridges take the endpoint from C#.** `InitMintingWallet` and `InitTreasuryWallet` in the `.jslib` files now take the provider's base URL, header name and key instead of a Blockfrost project ID. This only matters if you call them yourself or replaced the bridges.
+- The Mesh SDK bundle is unchanged.
+
+### 5.4 Minting and treasury wallets (only for Minting / Awarding)
 Minting and Awarding sign transactions with a game-owned wallet. Its 24-word recovery phrase is stored in a `MintingWalletSecret` asset.
 
 1. Open **Tools > Cardano SDK > Wallet Setup**.
@@ -135,11 +149,14 @@ The SDK does **not** ship with any wallet or key. Read section 10 before using a
 ## 6. Components reference
 
 ### 6.1 BlockfrostIntegration
-Fetches data from Blockfrost when enabled, and again whenever a wallet connects.
+Fetches data from a Blockfrost-compatible API (Demeter by default) when enabled, and again whenever a wallet connects.
 
 | Field | Description |
 | --- | --- |
-| Project Id | Your Blockfrost project ID. Its prefix selects the network. |
+| Provider | `Demeter` (default), `Blockfrost Legacy` (blockfrost.io, shutting down) or `Custom`. |
+| Network | `Mainnet`, `Preprod` (default) or `Preview`. Ignored by Blockfrost Legacy, which uses the project ID's prefix. |
+| Api Key | Your Demeter API key (or Blockfrost project ID for Blockfrost Legacy). Masked in the Inspector. Never commit it. |
+| Custom Base Url / Custom Auth Header | Only shown and used when Provider is `Custom` (5.2). |
 | Stake Address To Fetch | `stake1...` / `stake_test1...` address for account info. Filled in by `CardanoWalletManager` when a wallet connects. |
 | Address To Fetch | Payment address. Its ADA and assets appear in *Current Address*. |
 | Asset Id To Fetch | Policy ID + asset name hex. |
@@ -148,8 +165,10 @@ Fetches data from Blockfrost when enabled, and again whenever a wallet connects.
 
 Event: `OnDataUpdated` is raised whenever `CurrentAddress` refreshes or clears.
 
+Read-only properties for your own scripts: `BaseUrl` (endpoint root, no trailing slash), `AuthHeaderName`, `NetworkName` (`"preprod"` etc.) and `IsConfigured`. If the key is missing or rejected (HTTP 401/403), or a rate limit is hit (402/429), the component logs one clear console warning instead of failing silently.
+
 ### 6.2 KoiosIntegration
-Same purpose and layout as Blockfrost. Set **Base Url** for your network (see 5.1). No key needed.
+Same purpose and layout as `BlockfrostIntegration`. Set **Base Url** for your network (see 5.1). No key needed. Note: when this was last checked (2026-12-09), Koios responses did not include the CORS header browsers require, so in WebGL builds Koios requests fail and the Blockfrost-compatible provider is the one that works. Koios works in the Editor.
 
 ### 6.3 CardanoWalletManager
 Bridges the WebGL page and your wallet. Lives on the `CardanoManager` prefab. **The GameObject must be named `CardanoManager`**, because the template's Connect button calls `SendMessage("CardanoManager", "RequestConnection")`.
@@ -162,7 +181,7 @@ Bridges the WebGL page and your wallet. Lives on the `CardanoManager` prefab. **
 | `Disconnect()` | Clears the connection and the providers' loaded data. |
 
 ### 6.4 WalletDisplay
-Shows the connected wallet's ADA balance on a TMP text. Uses Blockfrost first and Koios as a fallback.
+Shows the connected wallet's ADA balance on a TMP text. Uses `BlockfrostIntegration` first and Koios as a fallback.
 
 ### 6.5 GatedAccessController and AccessCheckpoint (Gated Access)
 Put `GatedAccessController` on a gate object (see `GatedGate.prefab`).
@@ -187,8 +206,8 @@ Put it on a "minter" object (see `Minter.prefab`) and call `TriggerMint()` from 
 
 | Field | Description |
 | --- | --- |
-| Blockfrost Manager | Required. Its Project Id is also used by the minting wallet. |
-| Wallet Secret | `MintingWalletSecret` asset (section 5.3). |
+| Blockfrost Manager | Required. Its provider settings and Api Key are also used by the minting wallet. |
+| Wallet Secret | `MintingWalletSecret` asset (section 5.4). Its Network must match the Blockfrost Manager's Network; a mismatch is logged as a warning. |
 | Token | `TokenType` (NFT/Fungible), `AssetName` (ASCII, at most 32 bytes), `EnforceUniqueness` (appends a number per mint), `Quantity`, CIP-25 metadata (`DisplayName`, `ImageUri` such as `ipfs://...`, `ImageMediaType`, `Description`, `Attributes`). |
 | Policy | Minting policy settings. The policy is a single-signature native script owned by the minting wallet. (`ExpirySlot` is reserved and not used yet.) |
 | Sponsorship | `AllowSponsorship`: the minting wallet pays the fee instead of the player if it would keep at least `MinimumRemainingLovelace` and the player's wallet passes `Conditions` (same rule engine as Gated Access). |
@@ -214,15 +233,15 @@ Copies a TMP text (for example a tx hash) to the real browser clipboard in WebGL
 
 ## 7. Demo scenes
 
-Open from `Assets/CardanoSDK/Demo/Scenes/`. Before running any of them, set your Blockfrost project ID on `CardanoManager.prefab` (5.2).
+Open from `Assets/CardanoSDK/Demo/Scenes/`. Before running any of them, paste your Demeter API key into `CardanoManager.prefab` > BlockfrostManager > Api Key (5.2).
 
 | Scene | Shows | Extra setup |
 | --- | --- | --- |
-| **IntegrationScriptDemo** | Blockfrost and Koios scripts. Enter addresses/hashes, press Play, and inspect `--- LOADED DATA ---`. Works in the Editor. | None |
+| **IntegrationScriptDemo** | Blockfrost-compatible and Koios scripts. Enter addresses/hashes, press Play, and inspect `--- LOADED DATA ---`. Works in the Editor. | Its sample data is on **mainnet**, so its BlockfrostManager is set to `Mainnet`: use a mainnet Demeter key there, or switch Network and the sample data to preprod |
 | **CardanoWebGL** | Wallet connection and balance display in a WebGL build. | Build for WebGL (section 9) |
 | **GatedAccess** | Walk (WASD/arrows, Shift to run, Space to jump, mouse buttons to orbit/steer the camera) up to gates that open only if your wallet holds the configured NFT/policy. | Set each gate's Required Policy Id to an asset you hold on your network |
-| **MintingTokens** | Press Mint to mint an NFT to your wallet, then copy or open the tx hash. | Minting wallet (5.3), funded |
-| **AwardingTokens** | Press Award to receive tokens from the treasury. | Treasury wallet (5.3), funded and holding the token; set `Token.PolicyId` / `AssetNameHex` |
+| **MintingTokens** | Press Mint to mint an NFT to your wallet, then copy or open the tx hash. | Minting wallet (5.4), funded |
+| **AwardingTokens** | Press Award to receive tokens from the treasury. | Treasury wallet (5.4), funded and holding the token; set `Token.PolicyId` / `AssetNameHex` |
 
 The Gated Access, Minting and Awarding scenes can be regenerated from scratch with the scene builders (section 8).
 
@@ -235,7 +254,7 @@ All are under **Tools > Cardano SDK**:
 | Menu item | Purpose |
 | --- | --- |
 | Check Project Settings | Run the setup check in section 4. |
-| Wallet Setup | Create or edit minting/treasury wallet secrets (5.3). |
+| Wallet Setup | Create or edit minting/treasury wallet secrets (5.4). It also checks that each wallet's network matches its BlockfrostManager's Network. |
 | Build Gated Access / Minting / Awarding Demo Scene | Regenerate a demo scene with all objects wired up. |
 | Extract Demo Prefabs | Re-create the prefabs in `Prefabs/` from the demo scenes. |
 | Repair > Rebuild Wallet / Mint / Award Status Panel | Rebuild a status-panel UI if its layout gets broken. |
@@ -267,8 +286,8 @@ The templates first try `cardano-mint-sdk.bundle.js` next to `index.html`. If it
 
 - **Anything in a WebGL build is public.** The minting/treasury wallet's recovery phrase is compiled into the build and can be extracted by anyone using browser dev tools. Only use **dedicated wallets holding small, expendable amounts**, ideally on testnet. Never use your personal wallet.
 - For production games with real value, move signing to a server you control. The signing step is isolated in the `.jslib` bridges (`InitMintingWallet` / `MintToken`, `InitTreasuryWallet` / `AwardToken`), so a server-relay signer can replace them without changing the controllers' public API.
-- Keep `Assets/_CardanoSDK_LocalSecrets/` and your Blockfrost project ID out of source control and published packages.
-- A Blockfrost project ID in a WebGL build is also visible to players. Use a separate project for each game and watch its usage.
+- Keep `Assets/_CardanoSDK_LocalSecrets/` and your API key out of source control and published packages.
+- An API key in a WebGL build is also visible to players. Use a separate key for each game, keep it on a plan whose limits you are comfortable with (the free tier caps requests instead of billing for them), watch its usage, and rotate it if it is abused.
 - The player's own wallet is only accessed through the standard CIP-30 API. The player approves every signature in their wallet, and the SDK never sees their keys.
 
 ---
@@ -285,8 +304,12 @@ The templates first try `cardano-mint-sdk.bundle.js` next to `index.html`. If it
 | --- | --- |
 | Templates do not appear in Player Settings | Run *Tools > Cardano SDK > Check Project Settings* so they are copied to `Assets/WebGLTemplates`. |
 | Connect Wallet does nothing / no wallet prompt | Install a CIP-30 wallet extension, or open the page in a mobile wallet's dApp browser. |
-| Blockfrost 403 / "Network mismatch" | The project ID's network does not match the wallet or addresses. Use a matching `preprod...` / `mainnet...` ID. |
-| Blockfrost 402 / 429 | Daily or rate limit reached on your Blockfrost plan. Wait, or switch to Koios. |
+| Console: "BlockfrostManager: No Api Key set" | Paste your Demeter API key into the BlockfrostManager's Api Key (5.2). |
+| HTTP 401 (Demeter) / 403 (Blockfrost) or "rejected the API key" | Wrong key, or a key for another network. Check Api Key, Provider and Network. Each Demeter key only works for the network it was created for. |
+| Mint/award: "Provider rejected the API key (HTTP 401)" | Same cause. The minting/treasury wallet uses the BlockfrostManager's provider settings. |
+| HTTP 402 / 429 | Request or daily limit reached on your plan (Demeter free tier: 5 requests per second). Wait, or upgrade the plan. |
+| Blockfrost stopped responding | Blockfrost's hosted API has closed for that network (Preview 2026-12-15, Preprod 2026-12-30, Mainnet 2027-01-31). Switch Provider to Demeter (5.2, 5.3). |
+| Koios works in the Editor but not in the WebGL build | Koios responses currently lack the CORS header browsers require. Use the Blockfrost-compatible provider in WebGL builds. |
 | Mint/award: "insufficient funds" | Fund the minting/treasury wallet (faucet on testnet), or turn sponsorship off so the player pays. |
 | Mint/award: `CardanoMintSDK is undefined` | The Mesh bundle did not load. Check your network/CDN access, or put the bundle next to `index.html` (9.4). |
 | Copy button does nothing in the Editor | Expected. It uses the browser clipboard in WebGL and `GUIUtility.systemCopyBuffer` elsewhere. |

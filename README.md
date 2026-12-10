@@ -6,12 +6,14 @@
 
 **A comprehensive, open-source SDK to integrate the Cardano Blockchain into Unity games.**
 
-Developed with support from **Project Catalyst Fund 12**, this SDK provides lightweight, data-oriented scripts to interact with Cardano via **Blockfrost** or **Koios** APIs. It is designed to be a "drop-in" solution—no complex dependencies or heavy libraries required.
+Developed with support from **Project Catalyst Fund 12**, this SDK provides lightweight, data-oriented scripts to interact with Cardano via a **Blockfrost-compatible API** (Demeter by default) or **Koios**. It is designed to be a "drop-in" solution—no complex dependencies or heavy libraries required.
+
+> ℹ️ **v1.0.1: Blockfrost → Demeter.** Blockfrost's hosted API is shutting down (Preview 2026-12-15, Preprod 2026-12-30, Mainnet 2027-01-31). From v1.0.1, `BlockfrostIntegration` talks to [Demeter](https://demeter.run)'s Blockfrost-compatible API by default, and any other Blockfrost-compatible host can be configured. Upgrading from v1.0.0? See [Upgrading from v1.0.0](CardanoSDK/Assets/CardanoSDK/Documentation/CardanoSDK_Documentation.md#53-upgrading-from-v100-blockfrost) in the documentation.
 
 ---
 
 ## ✨ Features
-*   **🔌 Dual Provider Support:** Seamless integration for both **Blockfrost** (API Key required) and **Koios** (Free/Public).
+*   **🔌 Dual Provider Support:** Seamless integration for a **Blockfrost-compatible API** (Demeter by default; API key required) and **Koios** (Free/Public).
 *   **🛠️ Data-Oriented Inspector:** View Blockchain data (ADA Balance, Assets, Transactions) directly in the Unity Inspector for easy debugging.
 *   **📝 Extensible Framework:** Both integration scripts include a commented, 6-step framework allowing you to easily add new API endpoints.
 *   **📱 Lightweight:** No external DLLs or heavy plugins. Just pure C# `UnityWebRequest`.
@@ -27,25 +29,26 @@ Developed with support from **Project Catalyst Fund 12**, this SDK provides ligh
 
 ## 📥 Installation
 
-*   **GitHub release:** download `CardanoSDK_v1.0.0.unitypackage` from [Releases](https://github.com/realprodiga/UnityCardanoAssets/releases) and use *Assets > Import Package > Custom Package...*.
+*   **GitHub release:** download the latest `CardanoSDK_v1.0.x.unitypackage` from [Releases](https://github.com/realprodiga/UnityCardanoAssets/releases) and use *Assets > Import Package > Custom Package...*.
 *   **From source:** clone this repository and copy `CardanoSDK/Assets/CardanoSDK` into your project's `Assets` folder.
 
 Then run **Tools > Cardano SDK > Check Project Settings** to install the WebGL templates and apply the required WebGL settings. Everything lives under `Assets/CardanoSDK` in the `Prodiga.CardanoSDK` namespace.
 
-> 🔐 **Never commit secrets.** Wallet secrets created with *Tools > Cardano SDK > Wallet Setup* are saved to `Assets/_CardanoSDK_LocalSecrets/` (git-ignored), and the shipped prefabs and scenes contain no Blockfrost project ID. Use the **preprod** testnet and a dedicated, low-value wallet for minting and awarding. See the documentation's security section.
+> 🔐 **Never commit secrets.** Wallet secrets created with *Tools > Cardano SDK > Wallet Setup* are saved to `Assets/_CardanoSDK_LocalSecrets/` (git-ignored), and the shipped prefabs and scenes contain no API key. Use the **preprod** testnet and a dedicated, low-value wallet for minting and awarding. See the documentation's security section.
 
 ---
 
 ## 🚀 Quick Start
 
-### Option A: Using Blockfrost
+### Option A: Using a Blockfrost-compatible API (Demeter)
 *Best for production reliability and higher rate limits.*
 
-1.  Get a Project ID from [Blockfrost.io](https://blockfrost.io/).
+1.  Create an account at [Demeter](https://demeter.run), add Blockfrost-compatible API access for your network, and copy its **API key**.
 2.  In Unity, create a new GameObject (e.g., `CardanoManager`).
 3.  Add the `BlockfrostIntegration` component.
 4.  **Configuration:**
-    *   Paste your **Project ID**.
+    *   Leave **Provider** on `Demeter` and set **Network** (`Mainnet` for the `stake1...` / `addr1...` examples below, `Preprod` for testnet).
+    *   Paste your **API key** into **Api Key**. The Inspector masks it and shows the endpoint it will call.
     *   Enter a **Stake Address** (e.g., `stake1...`) to fetch account info.
     *   Enter an **Address** (e.g., `addr1...`) to fetch address info.
     *   Enter a **Transaction Hash** to fetch specific transaction details.
@@ -74,7 +77,7 @@ We know every game is unique. You might need the current Epoch number, specific 
 Let's say your game needs to know the current **Cardano Epoch number**. Here is how you would add that feature using the framework.
 
 #### 1. Find the Data
-First, visit the [Blockfrost Documentation](https://docs.blockfrost.io/).
+First, open the Blockfrost API reference ([docs.blockfrost.io](https://docs.blockfrost.io/); the OpenAPI spec is also on [GitHub](https://github.com/blockfrost/openapi)). Demeter serves the same endpoints, so everything below applies to it.
 1.  In the left sidebar, look for the **Cardano > Epochs** group.
 2.  Click on `Latest Epoch` (or `GET /epochs/latest`).
 3.  Look at the **Response** JSON to find the data you want:
@@ -164,6 +167,7 @@ Finally, scroll down to the `OnEnable()` function. We need to make sure the clas
 *   ✅ **Milestone 2:** Unity WebGL Templates (Wallet Connection & Responsive Design)
 *   ✅ **Milestone 3:** Sample dApps (Gated Access, Minting, Token Awards)
 *   🟡 **Milestone 4:** Unity Asset Store Publication (GitHub release v1.0.0 is live; Asset Store submission not approved under Unity's Web3 policy; per the Catalyst Team, M4 rests on the GitHub contingency)
+*   🔧 **v1.0.1:** Demeter's Blockfrost-compatible API replaces Blockfrost's hosted API, which is shutting down
 
 Detailed status and evidence: [MILESTONE_TRACKING.md](MILESTONE_TRACKING.md)
 

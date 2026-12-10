@@ -20,5 +20,8 @@ This asset is governed by the Unity Asset Store EULA. Components that carry thei
      https://github.com/realprodiga/UnityCardanoAssets/releases/tag/v1.0.0
 
 3. External web services used at runtime (not software included in this package)
-   - Blockfrost (https://blockfrost.io): requires your own account and project ID; Blockfrost's terms apply.
+   - Demeter (https://demeter.run, TxPipe): Blockfrost-compatible API, the default provider from v1.0.1; requires your
+     own account and API key; Demeter's terms apply.
+   - Blockfrost (https://blockfrost.io): optional legacy provider until its hosted API closes (Preview 2026-12-15,
+     Preprod 2026-12-30, Mainnet 2027-01-31); requires your own project ID; Blockfrost's terms apply.
    - Koios (https://koios.rest): public community API; Koios's terms apply.

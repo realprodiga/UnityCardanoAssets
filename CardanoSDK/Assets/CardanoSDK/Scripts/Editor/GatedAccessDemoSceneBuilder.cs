@@ -101,8 +101,8 @@ namespace Prodiga.CardanoSDK.EditorTools
 
             Debug.Log("[Cardano SDK] Gated Access demo scene built. The gate only reacts when the " +
                 "player walks through CheckpointZone (RequireCheckpointTrigger is on) -- it won't " +
-                "open just because the wallet is connected. Remaining manual steps: set " +
-                "BlockfrostManager's Project ID, and review GatedGate's Required Policy ID / Asset " +
+                "open just because the wallet is connected. Remaining manual steps: paste " +
+                "your Demeter API key into BlockfrostManager's Api Key, and review GatedGate's Required Policy ID / Asset " +
                 "Name (pre-filled with an \"any GingerBread NFT\" example; Advanced Mode is off by " +
                 "default, so that's the rule actually in effect).");
         }
@@ -260,7 +260,7 @@ namespace Prodiga.CardanoSDK.EditorTools
         /// <summary>
         /// Finds and reuses BlockfrostManager/KoiosManager/CardanoManager by name if they already
         /// exist in the scene (e.g. a scene duplicated from CardanoWebGL.unity, which may already
-        /// have a real Blockfrost Project Id configured) rather than creating duplicates. Only
+        /// have a real API key configured) rather than creating duplicates. Only
         /// creates whichever of the three is actually missing.
         /// </summary>
         private static void CreateCardanoManagers(out BlockfrostIntegration blockfrost, out KoiosIntegration koios, out CardanoWalletManager walletManager)
@@ -365,9 +365,9 @@ namespace Prodiga.CardanoSDK.EditorTools
             // dragged it on manually via the Button's OnClick() list.
             UnityEventTools.AddPersistentListener(button.onClick, walletManager.RequestConnection);
 
-            if (string.IsNullOrEmpty(blockfrost.ProjectId))
+            if (!blockfrost.IsConfigured)
             {
-                Debug.LogWarning("[Cardano SDK] BlockfrostManager's Project ID is empty -- set it in the Inspector before testing.");
+                Debug.LogWarning("[Cardano SDK] BlockfrostManager has no Api Key -- paste your Demeter API key into it in the Inspector before testing.");
             }
         }
 

@@ -70,8 +70,8 @@ namespace Prodiga.CardanoSDK.EditorTools
             Selection.activeGameObject = minter.gameObject;
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
 
-            Debug.Log("[Cardano SDK] Minting demo scene built. Remaining manual steps: set BlockfrostManager's " +
-                "Project ID, and run Tools > Cardano SDK > Minting Wallet Setup if MintingController's Wallet " +
+            Debug.Log("[Cardano SDK] Minting demo scene built. Remaining manual steps: paste your Demeter API key into " +
+                "BlockfrostManager's Api Key, and run Tools > Cardano SDK > Minting Wallet Setup if MintingController's Wallet " +
                 "Secret is empty.");
         }
 
@@ -200,9 +200,9 @@ namespace Prodiga.CardanoSDK.EditorTools
             walletDisplay.BlockfrostManager = blockfrost;
             walletDisplay.BalanceText = balanceText;
 
-            if (string.IsNullOrEmpty(blockfrost.ProjectId))
+            if (!blockfrost.IsConfigured)
             {
-                Debug.LogWarning("[Cardano SDK] BlockfrostManager's Project ID is empty -- set it in the Inspector before testing.");
+                Debug.LogWarning("[Cardano SDK] BlockfrostManager has no Api Key -- paste your Demeter API key into it in the Inspector before testing.");
             }
         }
 

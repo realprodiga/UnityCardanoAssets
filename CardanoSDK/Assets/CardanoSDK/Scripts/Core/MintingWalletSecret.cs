@@ -27,7 +27,7 @@ namespace Prodiga.CardanoSDK
         [TextArea(3, 5)]
         public string Mnemonic;
 
-        [Tooltip("Must match the network your Blockfrost project ID and connected wallets are using. \"mainnet\", \"preprod\", or \"preview\".")]
+        [Tooltip("Must match BlockfrostManager's Network and the connected wallets. \"mainnet\", \"preprod\", or \"preview\".")]
         public string Network = "preprod";
 
         [Tooltip("Optional, manual -- nothing derives or fills this in automatically. The address only actually becomes known at runtime (MintingController.MintingWalletAddress, once InitMintingWallet's callback lands from a real WebGL build). Paste it in yourself here for reference/funding purposes if you want a record of it -- e.g. by importing the mnemonic into any wallet app just to read its address, or by copying it from the demo's status text after a test run.")]

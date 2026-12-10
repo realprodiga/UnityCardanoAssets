@@ -151,7 +151,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9edfaee7c3bce7044b09c04362a19861, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ProjectId: 
+  Provider: 0
+  Network: 0
+  ApiKey: 
+  CustomBaseUrl: 
+  CustomAuthHeader: project_id
   StakeAddressToFetch: stake1u8xgz6ed4vsqwnvpe3qv57mel575h0yhmkl70sts3fqysgsz95350
   AddressToFetch: addr1qxldsu4ktsn8syd0w2y6k92f4a3dtqwqrgj6qkgdknmejjkvs94jm2eqqaxcrnzqefahnlfafw7f0hdlulqhpzjqfq3qduxdnp
   AssetIdToFetch: ff1463bdfaf9268cafba9918a4b389723a90a21b3a4068d36b2fe40547696e676572427265616435313838

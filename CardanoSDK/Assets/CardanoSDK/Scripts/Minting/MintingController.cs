@@ -38,7 +38,7 @@ namespace Prodiga.CardanoSDK
         [System.Serializable] public class MintResultEvent : UnityEvent<string> { }
 
         [Header("SDK Reference (reads the PLAYER's wallet)")]
-        [Tooltip("Reused for its ProjectId when talking to Blockfrost for the minting wallet too, so you don't have to configure it twice.")]
+        [Tooltip("Its provider settings (Provider, Network, Api Key) are reused for the minting wallet too, so you don't have to configure them twice.")]
         public BlockfrostIntegration BlockfrostManager;
         public KoiosIntegration KoiosManager;
 
@@ -66,7 +66,7 @@ namespace Prodiga.CardanoSDK
         [Tooltip("Invoked with an error message if the mint fails for any reason.")]
         public MintResultEvent OnMintFailed;
 
-        [DllImport("__Internal")] private static extern void InitMintingWallet(string mnemonic, string network, string blockfrostProjectId, string objectName, string methodName);
+        [DllImport("__Internal")] private static extern void InitMintingWallet(string mnemonic, string network, string providerBaseUrl, string providerAuthHeader, string providerApiKey, string objectName, string methodName);
         [DllImport("__Internal")] private static extern void GetMintingWalletBalance(string objectName, string methodName);
         [DllImport("__Internal")] private static extern void MintToken(string playerAddress, string assetName, string metadataJson, string quantity, string sponsored, string objectName, string methodName);
 
@@ -92,13 +92,17 @@ namespace Prodiga.CardanoSDK
                 SetStatus("Minting wallet not configured -- run Tools > Cardano SDK > Wallet Setup.");
                 return;
             }
-            if (BlockfrostManager == null || string.IsNullOrEmpty(BlockfrostManager.ProjectId))
+            if (BlockfrostManager == null || !BlockfrostManager.IsConfigured)
             {
-                SetStatus("No Blockfrost Project ID available (set it on the BlockfrostManager this component references).");
+                SetStatus("No API key on the BlockfrostManager this component references (paste your Demeter API key into its Api Key field).");
                 return;
             }
+            if (!string.Equals(WalletSecret.Network, BlockfrostManager.NetworkName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                Debug.LogWarning($"[Cardano SDK] Minting wallet is set to \"{WalletSecret.Network}\" but BlockfrostManager queries \"{BlockfrostManager.NetworkName}\". Use the same network for both.");
+            }
 
-            InitMintingWallet(WalletSecret.Mnemonic, WalletSecret.Network, BlockfrostManager.ProjectId, gameObject.name, nameof(OnMintingWalletInitialized));
+            InitMintingWallet(WalletSecret.Mnemonic, WalletSecret.Network, BlockfrostManager.BaseUrl, BlockfrostManager.AuthHeaderName, (BlockfrostManager.ApiKey ?? "").Trim(), gameObject.name, nameof(OnMintingWalletInitialized));
     #else
             SetStatus("Minting requires a WebGL build.");
     #endif

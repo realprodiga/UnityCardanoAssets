@@ -3,10 +3,15 @@ mergeInto(LibraryManager.library, {
   // Call once (MintingController does this in OnEnable) before InitMintingWallet/MintToken can
   // be used. Requires cardano-mint-sdk.bundle.js (window.CardanoMintSDK) to already be loaded --
   // add a <script src="cardano-mint-sdk.bundle.js"> tag to the WebGL template, same as loader.js.
-  InitMintingWallet: function (mnemonicPtr, networkPtr, blockfrostProjectIdPtr, objectNamePtr, methodNamePtr) {
+  //
+  // The provider settings come from BlockfrostIntegration (BaseUrl / AuthHeaderName / ApiKey), so
+  // C# owns the choice between Demeter, legacy Blockfrost and a custom Blockfrost-compatible host.
+  InitMintingWallet: function (mnemonicPtr, networkPtr, providerBaseUrlPtr, providerAuthHeaderPtr, providerApiKeyPtr, objectNamePtr, methodNamePtr) {
     var mnemonic = UTF8ToString(mnemonicPtr);
     var network = UTF8ToString(networkPtr); // "mainnet" | "preprod" | "preview"
-    var blockfrostProjectId = UTF8ToString(blockfrostProjectIdPtr);
+    var providerBaseUrl = UTF8ToString(providerBaseUrlPtr);
+    var providerAuthHeader = UTF8ToString(providerAuthHeaderPtr);
+    var providerApiKey = UTF8ToString(providerApiKeyPtr);
     var objectName = UTF8ToString(objectNamePtr);
     var methodName = UTF8ToString(methodNamePtr);
 
@@ -15,9 +20,36 @@ mergeInto(LibraryManager.library, {
         if (!window.CardanoMintSDK) {
           throw new Error("CardanoMintSDK bundle not loaded -- check the WebGL template includes cardano-mint-sdk.bundle.js before this runs.");
         }
+        if (!/^https?:\/\//.test(providerBaseUrl)) {
+          throw new Error("Provider base URL must start with https:// -- check Provider / Custom Base Url on the BlockfrostManager.");
+        }
 
         var networkId = (network === "mainnet") ? 1 : 0;
-        var provider = new window.CardanoMintSDK.BlockfrostProvider(blockfrostProjectId);
+        // Mesh's BlockfrostProvider(baseUrl) form talks to any Blockfrost-compatible host but sends
+        // no key, so the key header is added to the provider's own axios instance. An empty header
+        // name means the key is already part of the URL.
+        var provider = new window.CardanoMintSDK.BlockfrostProvider(providerBaseUrl);
+        if (providerAuthHeader && providerApiKey) {
+          var http = provider._axiosInstance;
+          if (!http || !http.defaults || !http.defaults.headers) {
+            throw new Error("Unexpected BlockfrostProvider internals in this Mesh bundle -- cannot attach the API key header.");
+          }
+          (http.defaults.headers.common || http.defaults.headers)[providerAuthHeader] = providerApiKey;
+        }
+        // Fail fast on a rejected key: Mesh's UTxO lookups treat any HTTP error as "no UTxOs", so a
+        // wrong key or network would otherwise surface later as a zero balance / insufficient funds.
+        // Other errors (rate limit, network blip) only warn, so a transient failure doesn't disable minting.
+        if (provider._axiosInstance) {
+          try {
+            await provider._axiosInstance.get("blocks/latest");
+          } catch (probeErr) {
+            var probeStatus = probeErr && probeErr.response ? probeErr.response.status : 0;
+            if (probeStatus === 401 || probeStatus === 403) {
+              throw new Error("Provider rejected the API key (HTTP " + probeStatus + ") at " + providerBaseUrl + " -- check Api Key, Provider and Network on the BlockfrostManager.");
+            }
+            console.warn("[Cardano SDK] Provider check failed at " + providerBaseUrl + (probeStatus ? " (HTTP " + probeStatus + ")" : "") + ":", probeErr.message || probeErr);
+          }
+        }
         var words = mnemonic.trim().split(/\s+/);
 
         var wallet = new window.CardanoMintSDK.MeshWallet({

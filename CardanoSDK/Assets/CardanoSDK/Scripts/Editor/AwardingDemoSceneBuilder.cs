@@ -76,8 +76,8 @@ namespace Prodiga.CardanoSDK.EditorTools
             Selection.activeGameObject = treasury.gameObject;
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
 
-            Debug.Log("[Cardano SDK] Awarding Tokens demo scene built. Remaining manual steps: set BlockfrostManager's " +
-                "Project ID, fill in Treasury's Token (Policy ID / Asset Name Hex / Quantity Per Award), and run " +
+            Debug.Log("[Cardano SDK] Awarding Tokens demo scene built. Remaining manual steps: paste your Demeter API key into " +
+                "BlockfrostManager's Api Key, fill in Treasury's Token (Policy ID / Asset Name Hex / Quantity Per Award), and run " +
                 "Tools > Cardano SDK > Wallet Setup (Treasury Wallet tab) if Treasury's Wallet Secret is empty -- or " +
                 "drag the Minting Wallet's own secret asset onto it if this project uses one wallet for both jobs.");
         }
@@ -207,9 +207,9 @@ namespace Prodiga.CardanoSDK.EditorTools
             walletDisplay.BlockfrostManager = blockfrost;
             walletDisplay.BalanceText = balanceText;
 
-            if (string.IsNullOrEmpty(blockfrost.ProjectId))
+            if (!blockfrost.IsConfigured)
             {
-                Debug.LogWarning("[Cardano SDK] BlockfrostManager's Project ID is empty -- set it in the Inspector before testing.");
+                Debug.LogWarning("[Cardano SDK] BlockfrostManager has no Api Key -- paste your Demeter API key into it in the Inspector before testing.");
             }
         }
 
