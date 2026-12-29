@@ -14,9 +14,9 @@ Developed with support from **Project Catalyst Fund 12**, this SDK provides ligh
 
 ## 🎬 See It in Action
 
-[![Watch the v1.0.1 demo video](https://img.youtube.com/vi/c9NYwtKyfTE/maxresdefault.jpg)](https://youtu.be/c9NYwtKyfTE)
+https://github.com/user-attachments/assets/06351961-c962-4cf7-a0a2-3461dd72270b
 
-*   **▶️ [Watch the demo](https://youtu.be/c9NYwtKyfTE)** (2 minutes): awarding, gated access and minting.
+*   **▶️ [Watch on YouTube](https://youtu.be/c9NYwtKyfTE)** (2 minutes): awarding, gated access and minting.
 *   **🎮 [Try the demos in your browser](https://realprodiga.github.io/UnityCardanoAssets/)** on the preprod testnet, using free test ADA.
 
 ---
