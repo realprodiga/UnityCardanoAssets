@@ -12,14 +12,14 @@ a{color:var(--accent)}h1{font-size:1.8rem;margin:.2em 0 .3em}h2{font-size:1.1rem
 .note{background:var(--note);border:1px solid var(--note-border);border-radius:10px;padding:14px 18px;margin:18px 0}
 ul{padding-left:1.2em}li{margin:.3em 0}.muted{color:var(--muted)}footer{margin-top:40px;color:var(--muted);font-size:.85rem}
 .grid{display:grid;gap:14px}.grid a.card{display:block;text-decoration:none;color:inherit}.grid a.card:hover{border-color:var(--accent)}
-.video{display:block;margin:18px 0}.video img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.video{margin:18px 0}.video iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
 </style></head>
 <body><main>
 <div class="kicker">Project Catalyst Fund 12 · Milestone 3</div>
 <h1>Cardano SDK for Unity: sample dApps</h1>
 <p>Three sample dApps built with the Cardano Game Development SDK for Unity. Each is a Unity scene plus prefabs you can drop into your own game.</p>
 <div class="note"><strong>Playable now on the Cardano preprod testnet</strong> (free test ADA, no real funds). To play: install a CIP-30 wallet such as Eternl, switch it to <strong>Preprod</strong>, and get free tADA from the <a href="https://docs.cardano.org/cardano-testnets/tools/faucet">Cardano testnet faucet</a>. Try them in order: the Gated Access checkpoint is locked until you earn GameCoin in Awarding Tokens.</div>
-<a class="video" href="https://youtu.be/c9NYwtKyfTE"><img src="https://img.youtube.com/vi/c9NYwtKyfTE/maxresdefault.jpg" width="1280" height="720" alt="">▶ Watch all three demos on preprod (2 minutes)</a>
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/c9NYwtKyfTE" title="Demo video: awarding, gated access and minting on preprod" allow="encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>All three demos on preprod (2 minutes). <a href="https://youtu.be/c9NYwtKyfTE">Watch on YouTube</a></div>
 <div class="grid"><a class="card" href="GatedAccess/"><strong>Gated Access</strong><br><span class="muted">A checkpoint that reads the connected wallet on-chain and opens only if it holds a required token or NFT (any asset under a policy, a specific asset, quantity thresholds, or AND/OR/NOT rule groups).</span></a><a class="card" href="AwardingTokens/"><strong>Awarding Tokens</strong><br><span class="muted">Sends existing native tokens from a treasury wallet to the player when they complete something in the game. The player signs for the fee; the treasury signs to release the tokens.</span></a><a class="card" href="MintingTokens/"><strong>Minting Tokens</strong><br><span class="muted">Mints a new asset to the player's wallet under the game's policy: an NFT (quantity 1, CIP-25 metadata) or a fungible native token (any quantity), from the same Minter component.</span></a></div>
 <h2>Links</h2>
 <ul><li><a href="https://youtu.be/HfDrD3IEzA0">Milestone 3 video (demo on mainnet + tutorial)</a></li><li><a href="https://github.com/realprodiga/UnityCardanoAssets">GitHub repository</a></li><li><a href="https://github.com/realprodiga/UnityCardanoAssets/blob/main/MILESTONE_TRACKING.md">Milestone tracking spreadsheet</a></li></ul>
