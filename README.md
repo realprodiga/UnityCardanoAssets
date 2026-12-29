@@ -12,6 +12,15 @@ Developed with support from **Project Catalyst Fund 12**, this SDK provides ligh
 
 ---
 
+## 🎬 See It in Action
+
+[![Watch the v1.0.1 demo video](https://img.youtube.com/vi/c9NYwtKyfTE/maxresdefault.jpg)](https://youtu.be/c9NYwtKyfTE)
+
+*   **▶️ [Watch the demo](https://youtu.be/c9NYwtKyfTE)** (2 minutes): awarding, gated access and minting.
+*   **🎮 [Try the demos in your browser](https://realprodiga.github.io/UnityCardanoAssets/)** on the preprod testnet, using free test ADA.
+
+---
+
 ## ✨ Features
 *   **🔌 Dual Provider Support:** Seamless integration for a **Blockfrost-compatible API** (Demeter by default; API key required) and **Koios** (Free/Public).
 *   **🛠️ Data-Oriented Inspector:** View Blockchain data (ADA Balance, Assets, Transactions) directly in the Unity Inspector for easy debugging.
