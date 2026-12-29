@@ -10,3 +10,9 @@
 *.csproj
 *.sln
 *.user
+
+# Session handoff notes
+.handoff/
+
+# Scratch files from Claude sessions
+.claude-tmp/
