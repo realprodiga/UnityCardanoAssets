@@ -123,6 +123,7 @@ namespace Prodiga.CardanoSDK.Demo
         {
             _controller = GetComponent<CharacterController>();
             if (ModelToRotate == null) ModelToRotate = transform;
+            if (CompareTag("Untagged")) tag = "Player"; // AccessCheckpoint looks for this tag
         }
 
         void Start()

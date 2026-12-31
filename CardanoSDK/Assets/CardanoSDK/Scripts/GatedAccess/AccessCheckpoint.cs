@@ -66,8 +66,8 @@ namespace Prodiga.CardanoSDK
             _playerInside = false;
         }
 
-        // Accepts the demo PlayerController or any object tagged "Player", so the checkpoint works with your own player.
-        private bool IsPlayer(Collider other) => other.CompareTag("Player") || other.GetComponent<Demo.PlayerController>() != null;
+        // Any object tagged "Player". The demo PlayerController tags itself.
+        private bool IsPlayer(Collider other) => other.CompareTag("Player");
 
         private void SubscribeToWalletUpdates()
         {

@@ -221,7 +221,7 @@ Put `GatedAccessController` on a gate object (see `GatedGate.prefab`).
 
 **Condition types** (`AssetCondition`): `AssetPresent` (leave `AssetNameHex` empty to match any asset under the policy), `QuantityThreshold` (min/max range), `MetadataMatch` (dot-path into the asset's on-chain metadata, e.g. `attributes.Hat`, exact match; needs a specific `AssetNameHex`).
 
-**AccessCheckpoint**: put it on a trigger collider in front of the gate (see `CheckpointZone.prefab`). When the player enters or exits, or the wallet changes while the player is inside, it calls `Gate.PerformCheck()` and invokes `OnCheckPerformed`. The player is any collider tagged **Player** (or carrying the demo `PlayerController`).
+**AccessCheckpoint**: put it on a trigger collider in front of the gate (see `CheckpointZone.prefab`). When the player enters or exits, or the wallet changes while the player is inside, it calls `Gate.PerformCheck()` and invokes `OnCheckPerformed`. The player is any collider tagged **Player** (the demo `PlayerController` tags itself).
 
 ### 6.6 MintingController (Minting Tokens)
 Put it on a "minter" object (see `Minter.prefab`) and call `TriggerMint()` from a button or any UnityEvent.
