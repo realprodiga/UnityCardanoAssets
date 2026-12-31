@@ -31,8 +31,8 @@ namespace Prodiga.CardanoSDK.EditorTools
     public static class MintingDemoSceneBuilder
     {
         private const string SecretAssetPath = "Assets/_CardanoSDK_LocalSecrets/MintingWalletSecret.asset";
-        private const string CopyIconPath = "Assets/CardanoSDK/Icons/copy-icon.png";
-        private const string CheckmarkIconPath = "Assets/CardanoSDK/Icons/checkmark-icon.png";
+        private static string CopyIconPath => CardanoSDKPaths.CopyIcon;
+        private static string CheckmarkIconPath => CardanoSDKPaths.CheckmarkIcon;
 
         [MenuItem("Tools/Cardano SDK/Build Minting Demo Scene")]
         public static void BuildScene()
@@ -349,7 +349,7 @@ namespace Prodiga.CardanoSDK.EditorTools
             linkRect.anchoredPosition = new Vector2(0f, -4f);
             linkRect.sizeDelta = new Vector2(560f, 25f);
             TextMeshProUGUI linkText = linkObj.AddComponent<TextMeshProUGUI>();
-            linkText.text = "<u>View on Cardanoscan \u2197</u>";
+            linkText.text = "<u>View on Cardanoscan</u>";
             linkText.alignment = TextAlignmentOptions.Center;
             linkText.fontSize = 15;
             linkText.color = new Color(0.45f, 0.7f, 1f);

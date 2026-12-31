@@ -1,0 +1,21 @@
+{
+    "name": "Prodiga.CardanoSDK.Editor",
+    "rootNamespace": "",
+    "references": [
+        "Prodiga.CardanoSDK",
+        "Prodiga.CardanoSDK.Demo",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

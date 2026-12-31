@@ -14,7 +14,7 @@ using UnityEngine;
 /// </summary>
 public static class CardanoSDKPackageExporter
 {
-    private const string Version = "1.0.1";
+    private const string Version = "1.0.2";
     private const string Root = "Assets/CardanoSDK";
     private const string OutDir = "PackageExports";
 

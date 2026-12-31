@@ -1,6 +1,6 @@
 # Cardano Game Development SDK for Unity — Documentation
 
-Version 1.0.1 · Unity 2022.3 LTS or newer · WebGL
+Version 1.0.2 · Unity 2022.3 LTS or newer · WebGL
 Source, issues and releases: https://github.com/realprodiga/UnityCardanoAssets
 Funded by Cardano Project Catalyst, Fund 12.
 
@@ -55,7 +55,7 @@ All code lives in the `Prodiga.CardanoSDK` namespace (demo code in `Prodiga.Card
 - **Demeter** (https://demeter.run, by TxPipe) is a third-party API service that serves the Blockfrost API. It requires an account and an API key. The free tier is limited to 5 requests per second; paid tiers are offered by Demeter, not by this asset. Demeter's own terms apply. `BlockfrostIntegration` uses it by default from v1.0.1.
 - **Blockfrost** (https://blockfrost.io) is shutting down its hosted API: Preview closes on 2026-12-15, Preprod on 2026-12-30 and Mainnet on 2027-01-31, and it no longer accepts new accounts. Existing project IDs keep working with **Provider: Blockfrost Legacy** until their network closes (see 5.3).
 - **Koios** (https://koios.rest) is a free, community-run public API. No key is needed in the Editor. Browsers only get answers from Koios's public tier on koios.rest itself, so **WebGL builds need a free Koios token** (see 6.2). Koios's terms and rate limits apply.
-- **Mesh SDK bundle**: the Minting and Awarding features use `cardano-mint-sdk.bundle.js` (an unmodified build of the open-source MeshJS library). The Asset Store package does **not** include this file. At runtime the WebGL templates load a pinned, integrity-checked copy from the jsDelivr CDN (served from this project's GitHub release). For offline or self-hosted builds, download the file from the GitHub release and place it next to `index.html` in your WebGL template folder (see 9.4).
+- **Mesh SDK bundle**: the Minting and Awarding features use `cardano-mint-sdk.bundle.js` (an unmodified build of the open-source MeshJS library). It is included in both WebGL templates. If you leave it out, the templates load a pinned, integrity-checked copy from the jsDelivr CDN instead (see 9.4).
 - A **CIP-30 browser wallet** extension (or a mobile wallet's dApp browser) is needed to connect a player wallet.
 
 Read-only features (Blockfrost-compatible/Koios integration, wallet display, Gated Access) do not use the Mesh bundle.
@@ -64,11 +64,24 @@ Read-only features (Blockfrost-compatible/Koios integration, wallet display, Gat
 
 ## 3. Installation
 
-**From the Unity Asset Store:** open *Window > Package Manager > My Assets*, find **Cardano Game Development SDK**, then click *Download* and *Import*.
+Choose **one** of these. Don't install both in the same project.
 
-**From GitHub:** download the latest `CardanoSDK_v1.0.x.unitypackage` (v1.0.1 or newer) from https://github.com/realprodiga/UnityCardanoAssets/releases, then use *Assets > Import Package > Custom Package...*. The GitHub package includes the Mesh SDK bundle and its license file.
+**With Package Manager (v1.0.2 or newer):** [Git](https://git-scm.com) must be installed on your computer. Open *Window > Package Manager*, click **+**, choose *Add package from git URL...* and paste:
 
-Everything is imported under `Assets/CardanoSDK/`:
+```
+https://github.com/realprodiga/UnityCardanoAssets.git?path=/CardanoSDK/Assets/CardanoSDK#v1.0.2
+```
+
+- `#v1.0.2` is the version. To update, add the package again with a newer version.
+- The SDK appears under **Packages > Cardano Game Development SDK**, and its files are read-only. Where this document says `Assets/CardanoSDK/`, look there instead.
+- Change settings such as the API key on the prefabs in **your scene**, not on the prefab files.
+- To use the demo scenes, select the SDK in Package Manager and import **Demo Scenes** under *Samples*.
+
+**From a file:** download the latest `CardanoSDK_v1.0.x.unitypackage` from https://github.com/realprodiga/UnityCardanoAssets/releases, then use *Assets > Import Package > Custom Package...*. Everything is imported under `Assets/CardanoSDK/`, where you can edit it.
+
+**Switching to Package Manager from an earlier version:** close your scenes, delete the `Assets/CardanoSDK` folder, then add the package. Your scenes stay connected, but changes you made inside that folder are lost. Keep `Assets/_CardanoSDK_LocalSecrets` and `Assets/WebGLTemplates`.
+
+The folder contains:
 
 ```
 Assets/CardanoSDK/
@@ -76,6 +89,7 @@ Assets/CardanoSDK/
   Demo/Scripts/       PlayerController (demo only)
   Documentation/      this file
   Icons/              copy / checkmark UI icons
+  Materials/          the CheckpointZone pad's material
   Plugins/            .jslib browser bridges (wallet, minting, treasury, clipboard)
   Prefabs/            CardanoManager, Minter, Treasury, GatedGate, CheckpointZone, status panels
   Scripts/Core/       Blockfrost-compatible/Koios integration, wallet manager, shared types
@@ -95,7 +109,7 @@ On first import, the SDK checks your project once per Editor session and offers 
 
 1. **TMP Essentials**: imports them if missing.
 2. **WebGL compression**: sets *Player Settings > WebGL > Publishing Settings > Compression Format* to **Disabled**. This is required for some mobile wallets and iOS Safari, and for simple local servers.
-3. **WebGL templates**: copies `CardanoBasic` and `CardanoResponsive` from `Assets/CardanoSDK/WebGLTemplates` into `Assets/WebGLTemplates`. Unity only finds templates in that folder.
+3. **WebGL templates**: copies `CardanoBasic` and `CardanoResponsive` from the SDK's `WebGLTemplates` folder into `Assets/WebGLTemplates`. Unity only finds templates in that folder.
 4. **Active template**: selects `CardanoResponsive`. You can change it under *Player Settings > WebGL > Resolution and Presentation*.
 
 Also switch the build target to **WebGL** (*File > Build Settings > WebGL > Switch Platform*). Wallet connection, minting and awarding only run in WebGL builds. In the Editor, the Blockfrost-compatible (Demeter) and Koios fetches still work.
@@ -117,7 +131,7 @@ Use the **preprod** testnet while developing. Test ADA is free and nothing on te
 
 ### 5.2 Demeter API key
 1. Create an account at https://demeter.run and add Blockfrost-compatible API access for the network you chose. Demeter's console calls this a "port". Copy its **API key**. If you had a Blockfrost account, the Blockfrost dashboard also links to Demeter's migration path.
-2. Open the `CardanoManager` prefab (`Assets/CardanoSDK/Prefabs/CardanoManager.prefab`), select its **BlockfrostManager** child, and paste the key into **Api Key**. The field is masked in the Inspector (tick *Show* to check it), and it starts out empty with a warning until you fill it in. Every demo scene uses this prefab.
+2. Open the `CardanoManager` prefab (`Assets/CardanoSDK/Prefabs/CardanoManager.prefab`), select its **BlockfrostManager** child, and paste the key into **Api Key**. If you installed the SDK with Package Manager, do this on the `CardanoManager` in your scene instead, because the prefab file is read-only. The field is masked in the Inspector (tick *Show* to check it), and it starts out empty with a warning until you fill it in. Every demo scene uses this prefab.
 3. Check **Network** (default `Preprod`) and leave **Provider** on `Demeter`. The help box at the top of the Inspector shows the resulting endpoint.
 4. Do **not** commit or publish a project that contains your real key. Paste it locally, and clear it again before committing.
 
@@ -241,7 +255,7 @@ Copies a TMP text (for example a tx hash) to the real browser clipboard in WebGL
 
 ## 7. Demo scenes
 
-Open from `Assets/CardanoSDK/Demo/Scenes/`. Before running any of them, paste your Demeter API key into `CardanoManager.prefab` > BlockfrostManager > Api Key (5.2).
+Open from `Assets/CardanoSDK/Demo/Scenes/`, or from `Assets/Samples/` if you imported them with Package Manager. Before running any of them, paste your Demeter API key into `CardanoManager` > BlockfrostManager > Api Key (5.2).
 
 | Scene | Shows | Extra setup |
 | --- | --- | --- |
@@ -264,7 +278,7 @@ All are under **Tools > Cardano SDK**:
 | Check Project Settings | Run the setup check in section 4. |
 | Wallet Setup | Create or edit minting/treasury wallet secrets (5.4). It also checks that each wallet's network matches its BlockfrostManager's Network. |
 | Build Gated Access / Minting / Awarding Demo Scene | Regenerate a demo scene with all objects wired up. |
-| Extract Demo Prefabs | Re-create the prefabs in `Prefabs/` from the demo scenes. |
+| Extract Demo Prefabs | Re-create the prefabs in `Prefabs/` from the demo scenes. Not available when Package Manager installed the SDK. |
 | Repair > Rebuild Wallet / Mint / Award Status Panel | Rebuild a status-panel UI if its layout gets broken. |
 
 ---
@@ -332,5 +346,5 @@ Support: open an issue at https://github.com/realprodiga/UnityCardanoAssets/issu
 
 - The SDK's C# code, `.jslib` bridges, templates, prefabs and scenes are original work by the publisher.
 - Unity packages used: TextMeshPro, uGUI, Newtonsoft Json (`com.unity.nuget.newtonsoft-json`).
-- The Asset Store package **does not contain** third-party code. The optional Mesh SDK bundle loaded at runtime contains open-source packages under Apache-2.0, MIT, ISC, BSD and MPL-2.0 licenses. See `Third-Party Notices.txt` and the full `cardano-mint-sdk.bundle.LICENSES.txt` published with it on GitHub.
-- The same SDK is also available as open source (MIT License) on GitHub.
+- The Mesh SDK bundle in the WebGL templates contains open-source packages under Apache-2.0, MIT, ISC, BSD and MPL-2.0 licenses. See `Third-Party Notices.txt` and the full `cardano-mint-sdk.bundle.LICENSES.txt` published with it on GitHub.
+- The SDK is open source (MIT License).

@@ -38,10 +38,15 @@ https://github.com/user-attachments/assets/06351961-c962-4cf7-a0a2-3461dd72270b
 
 ## 📥 Installation
 
-*   **GitHub release:** download the latest `CardanoSDK_v1.0.x.unitypackage` from [Releases](https://github.com/realprodiga/UnityCardanoAssets/releases) and use *Assets > Import Package > Custom Package...*.
-*   **From source:** clone this repository and copy `CardanoSDK/Assets/CardanoSDK` into your project's `Assets` folder.
+**With Package Manager** (v1.0.2 or newer; needs [Git](https://git-scm.com)): open *Window > Package Manager*, click **+**, choose *Add package from git URL...* and paste:
 
-Then run **Tools > Cardano SDK > Check Project Settings** to install the WebGL templates and apply the required WebGL settings. Everything lives under `Assets/CardanoSDK` in the `Prodiga.CardanoSDK` namespace.
+```
+https://github.com/realprodiga/UnityCardanoAssets.git?path=/CardanoSDK/Assets/CardanoSDK#v1.0.2
+```
+
+**Or from a file:** download the latest `CardanoSDK_v1.0.x.unitypackage` from [Releases](https://github.com/realprodiga/UnityCardanoAssets/releases) and use *Assets > Import Package > Custom Package...*.
+
+Then run **Tools > Cardano SDK > Check Project Settings** to install the WebGL templates and apply the required WebGL settings. Everything is in the `Prodiga.CardanoSDK` namespace. Use one of the two methods, not both.
 
 > 🔐 **Never commit secrets.** Wallet secrets created with *Tools > Cardano SDK > Wallet Setup* are saved to `Assets/_CardanoSDK_LocalSecrets/` (git-ignored), and the shipped prefabs and scenes contain no API key. Use the **preprod** testnet and a dedicated, low-value wallet for minting and awarding. See the documentation's security section.
 
@@ -178,6 +183,7 @@ Finally, scroll down to the `OnEnable()` function. We need to make sure the clas
 *   ✅ **Milestone 3:** Sample dApps (Gated Access, Minting, Token Awards)
 *   ✅ **Milestone 4:** Unity Asset Store Publication (completed under the GitHub contingency with release v1.0.0; the Asset Store submission was not approved under Unity's Web3 policy)
 *   🔧 **v1.0.1:** Demeter's Blockfrost-compatible API replaces Blockfrost's hosted API, which is shutting down
+*   📦 **v1.0.2:** Install and update with Unity's Package Manager
 
 Detailed status and evidence: [MILESTONE_TRACKING.md](MILESTONE_TRACKING.md)
 

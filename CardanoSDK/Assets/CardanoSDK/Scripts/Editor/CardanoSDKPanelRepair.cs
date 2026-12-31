@@ -256,7 +256,7 @@ namespace Prodiga.CardanoSDK.EditorTools
             linkRect.anchoredPosition = new Vector2(0f, -4f);
             linkRect.sizeDelta = new Vector2(560f, 25f);
             TextMeshProUGUI linkText = linkObj.AddComponent<TextMeshProUGUI>();
-            linkText.text = "<u>View on Cardanoscan \u2197</u>";
+            linkText.text = "<u>View on Cardanoscan</u>";
             linkText.alignment = TextAlignmentOptions.Center;
             linkText.fontSize = 15;
             linkText.color = new Color(0.45f, 0.7f, 1f);
@@ -334,8 +334,8 @@ namespace Prodiga.CardanoSDK.EditorTools
             copyButton.TextSource = sourceField.textComponent;
             copyButton.IconImage = iconImage;
 
-            Sprite copyIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CardanoSDK/Icons/copy-icon.png");
-            Sprite checkmarkIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CardanoSDK/Icons/checkmark-icon.png");
+            Sprite copyIcon = AssetDatabase.LoadAssetAtPath<Sprite>(CardanoSDKPaths.CopyIcon);
+            Sprite checkmarkIcon = AssetDatabase.LoadAssetAtPath<Sprite>(CardanoSDKPaths.CheckmarkIcon);
             copyButton.CopyIcon = copyIcon;
             copyButton.CheckmarkIcon = checkmarkIcon;
 

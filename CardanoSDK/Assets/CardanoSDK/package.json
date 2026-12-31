@@ -1,0 +1,38 @@
+{
+  "name": "com.prodiga.cardano-sdk",
+  "version": "1.0.2",
+  "displayName": "Cardano Game Development SDK",
+  "description": "Connect Cardano wallets, mint and award tokens, and gate access by NFT or token ownership in Unity WebGL games.",
+  "unity": "2022.3",
+  "documentationUrl": "https://github.com/realprodiga/UnityCardanoAssets/blob/main/CardanoSDK/Assets/CardanoSDK/Documentation/CardanoSDK_Documentation.md",
+  "changelogUrl": "https://github.com/realprodiga/UnityCardanoAssets/releases",
+  "licensesUrl": "https://github.com/realprodiga/UnityCardanoAssets/blob/main/LICENSE",
+  "license": "MIT",
+  "keywords": [
+    "cardano",
+    "blockchain",
+    "nft",
+    "wallet",
+    "webgl",
+    "web3"
+  ],
+  "author": {
+    "name": "Prodiga",
+    "url": "https://github.com/realprodiga"
+  },
+  "dependencies": {
+    "com.unity.textmeshpro": "3.0.7",
+    "com.unity.ugui": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "Demo Scenes",
+      "description": "Provider data, wallet connection, gated access, minting and awarding. Add your own API key and test wallet to use them.",
+      "path": "Demo/Scenes"
+    }
+  ]
+}

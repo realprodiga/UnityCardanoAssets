@@ -64,6 +64,10 @@ namespace Prodiga.CardanoSDK.EditorTools
             "WalletStatusPanel", "MintStatusPanel", "AwardStatusPanel"
         };
 
+        // The SDK's own prefabs are read-only when Package Manager installed it.
+        [MenuItem("Tools/Cardano SDK/Extract Demo Prefabs", true)]
+        private static bool CanExtract() => !CardanoSDKPaths.IsPackage;
+
         [MenuItem("Tools/Cardano SDK/Extract Demo Prefabs")]
         public static void ExtractFromOpenScene()
         {

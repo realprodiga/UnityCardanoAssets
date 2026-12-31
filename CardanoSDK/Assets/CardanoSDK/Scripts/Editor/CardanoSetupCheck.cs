@@ -119,8 +119,8 @@ namespace Prodiga.CardanoSDK.EditorTools
 
         static void InstallTemplates()
         {
-            // Source: Where they live in your package
-            string sdkPath = "Assets/CardanoSDK/WebGLTemplates";
+            // Source: where they live in the SDK
+            string sdkPath = CardanoSDKPaths.WebGLTemplates;
 
             // Destination: Where Unity demands they be
             string rootPath = "Assets/WebGLTemplates";
